@@ -120,7 +120,7 @@ function cargarPedidos() {
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) throw new Error('Formato inválido en localStorage');
-    avisarAlmacenamiento('Datos recuperados del navegador (persisten al recargar).');
+    avisarAlmacenamiento('Datos recuperados del navegador.');
     return parsed;
   } catch (err) {
     console.error(err);
@@ -144,8 +144,10 @@ function guardarPedidos() {
   }
 }
 
-function formatoEuro(valor) {
-  return Number(valor).toFixed(2).replace('.', ',') + ' €';
+function formatoMoneda(valor) {
+  return new Intl.NumberFormat('es-PE', {
+    style: 'currency', currency: 'PEN', minimumFractionDigits: 2, maximumFractionDigits: 2
+  }).format(valor);
 }
 
 function siguienteNumeroId() {
@@ -201,7 +203,7 @@ function iniciarInicio() {
           <p style="font-size:13px; color:var(--text-muted); margin:0;">${item.subtitulo}</p>
         </div>
         <div class="precio-row">
-          <span class="precio">${formatoEuro(item.precio)}</span>
+          <span class="precio">${formatoMoneda(item.precio)}</span>
           <a href="producto.html?id=${item.id}" class="btn btn-suave btn-sm">Elegir regalo</a>
         </div>
       `;
@@ -234,7 +236,7 @@ function iniciarProducto() {
   document.querySelector('#crumb-nombre').textContent = prod.nombre;
   document.querySelector('#prod-etiqueta').textContent = prod.etiqueta;
   document.querySelector('#prod-titulo').textContent = prod.nombre;
-  document.querySelector('#prod-precio').textContent = formatoEuro(prod.precio);
+  document.querySelector('#prod-precio').textContent = formatoMoneda(prod.precio);
   document.querySelector('#prod-descripcion').textContent = prod.descripcion;
 
   const inputCant = document.querySelector('#dir-cantidad');
@@ -242,7 +244,7 @@ function iniciarProducto() {
 
   function actualizarBoton() {
     const cant = Math.max(1, parseInt(inputCant.value, 10) || 1);
-    btnComprar.textContent = `Comprar ahora ${formatoEuro(prod.precio * cant)} →`;
+    btnComprar.textContent = `Comprar ahora ${formatoMoneda(prod.precio * cant)} →`;
   }
   inputCant.addEventListener('input', actualizarBoton);
   actualizarBoton();
@@ -290,135 +292,7 @@ function iniciarProducto() {
 }
 
 /* =========================================================
-   3. PÁGINA PERSONALIZA TU REGALO (personaliza.html)
-   ========================================================= */
-function iniciarPersonaliza() {
-  const form = document.querySelector('#form-personaliza');
-  if (!form) return;
-
-  const numFlores = document.querySelector('#num-flores');
-  const extraBombones = document.querySelector('#extra-bombones');
-  const extraJarron = document.querySelector('#extra-jarron');
-  const prioridad = document.querySelector('#prioridad');
-  const bloqueJust = document.querySelector('#bloque-justificacion');
-  const mensaje = document.querySelector('#mensaje');
-
-  function calcularEstimacion() {
-    const flores = Math.min(50, Math.max(3, parseInt(numFlores.value, 10) || 18));
-    // Precio base escalado por cantidad de flores
-    const precioFlores = 25 + flores * 3;
-    const precioBombones = extraBombones.checked ? 8 : 0;
-    const precioJarron = extraJarron.checked ? 12 : 0;
-    const total = precioFlores + precioBombones + precioJarron;
-
-    document.querySelector('#res-flores-txt').textContent = `${flores} rosas preservadas`;
-    document.querySelector('#res-flores-precio').textContent = formatoEuro(precioFlores);
-    document.querySelector('#res-bombones-row').hidden = !extraBombones.checked;
-    document.querySelector('#res-jarron-row').hidden = !extraJarron.checked;
-    document.querySelector('#res-total-estimado').textContent = formatoEuro(total);
-    return total;
-  }
-
-  [numFlores, extraBombones, extraJarron].forEach(el => {
-    el.addEventListener('input', calcularEstimacion);
-    el.addEventListener('change', calcularEstimacion);
-  });
-
-  prioridad.addEventListener('change', () => {
-    bloqueJust.hidden = prioridad.value !== 'urgente';
-    mensaje.textContent = '';
-  });
-
-  calcularEstimacion();
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const errores = {};
-
-    const tituloIdea = document.querySelector('#titulo-idea');
-    const descripcion = document.querySelector('#descripcion');
-    const justificacion = document.querySelector('#justificacion');
-    const nombre = document.querySelector('#nombre');
-    const correo = document.querySelector('#correo');
-    const telefono = document.querySelector('#telefono');
-    const fechaEntrega = document.querySelector('#fecha-entrega');
-    const acepto = document.querySelector('#acepto-privacidad');
-
-    const floresVal = parseInt(numFlores.value, 10);
-
-    if (!tituloIdea.value.trim()) errores['titulo-idea'] = 'Escribe un nombre para identificar tu regalo.';
-    if (descripcion.value.trim().length < 15) errores['descripcion'] = 'Describe tu idea con al menos 15 caracteres.';
-    if (!Number.isInteger(floresVal) || floresVal < 3 || floresVal > 50) errores['num-flores'] = 'Elige entre 3 y 50 flores.';
-    if (prioridad.value === 'urgente' && justificacion.value.trim().length < 10) {
-      errores['justificacion'] = 'Justifica la urgencia con al menos 10 caracteres.';
-    }
-    if (!nombre.value.trim()) errores['nombre'] = 'Escribe tu nombre y apellidos.';
-    if (!correo.value.trim() || !correo.validity.valid) errores['correo'] = 'Introduce un correo electrónico válido.';
-    if (telefono.value.trim().length < 7) errores['telefono'] = 'Introduce un teléfono de contacto válido.';
-    if (!fechaEntrega.value) errores['fecha-entrega'] = 'Selecciona la fecha deseada de entrega.';
-    if (!acepto.checked) errores['acepto-privacidad'] = 'Debes aceptar la política de privacidad para enviar la propuesta.';
-
-    const camposValidados = [
-      'titulo-idea', 'descripcion', 'num-flores', 'justificacion',
-      'nombre', 'correo', 'telefono', 'fecha-entrega', 'acepto-privacidad'
-    ];
-
-    camposValidados.forEach(campo => {
-      const errEl = document.querySelector('#error-' + campo);
-      const inpEl = document.querySelector('#' + campo);
-      if (errEl) errEl.textContent = errores[campo] || '';
-      if (inpEl) inpEl.setAttribute('aria-invalid', String(Boolean(errores[campo])));
-    });
-
-    const listaErrores = Object.keys(errores);
-    if (listaErrores.length > 0) {
-      mensaje.textContent = 'Revisa los campos marcados antes de enviar tu solicitud.';
-      document.querySelector('#' + listaErrores[0]).focus();
-      return;
-    }
-
-    const totalEst = calcularEstimacion();
-    const extrasLista = [];
-    if (extraBombones.checked) extrasLista.push('Bombones artesanos');
-    if (extraJarron.checked) extrasLista.push('Jarrón de cristal');
-    extrasLista.push('Tarjeta con dedicatoria');
-
-    const nuevoId = siguienteNumeroId();
-    const nuevaSolicitud = {
-      id: nuevoId,
-      codigo: `APV-${nuevoId}`,
-      tipo: 'Personalizado',
-      titulo: tituloIdea.value.trim(),
-      nombre: nombre.value.trim(),
-      correo: correo.value.trim(),
-      telefono: telefono.value.trim(),
-      descripcion: descripcion.value.trim(),
-      numFlores: floresVal,
-      paleta: document.querySelector('#paleta').value,
-      paletaPropuesta: '',
-      extras: extrasLista.join(' + '),
-      dedicatoria: document.querySelector('#dedicatoria').value.trim(),
-      fechaEntrega: fechaEntrega.value,
-      prioridad: prioridad.value,
-      justificacion: prioridad.value === 'urgente' ? justificacion.value.trim() : '',
-      precioEstimado: totalEst,
-      precioFinal: totalEst,
-      estado: 'Pendiente de revisión',
-      mensajeTaller: `¡Gracias, ${nombre.value.trim().split(' ')[0]}! Tu inspiración y tus detalles ya están en el taller. Elena revisará la disponibilidad de las flores y te responderá en 1–2 días laborables.`
-    };
-
-    pedidos.unshift(nuevaSolicitud);
-    guardarPedidos();
-    mensaje.textContent = `¡Solicitud ${nuevaSolicitud.codigo} registrada con éxito! Redirigiendo a Mis pedidos...`;
-
-    setTimeout(() => {
-      window.location.href = 'pedidos.html';
-    }, 900);
-  });
-}
-
-/* =========================================================
-   4. PÁGINA MIS PEDIDOS (pedidos.html)
+   3. PÁGINA MIS PEDIDOS (pedidos.html)
    ========================================================= */
 function iniciarPedidos() {
   const contenedor = document.querySelector('#lista-pedidos');
@@ -461,7 +335,7 @@ function iniciarPedidos() {
           <div class="comparativa-box">
             <strong>Propuesta alternativa del taller:</strong><br>
             Paleta original: <em>${p.paleta}</em> → Propuesta: <strong>${p.paletaPropuesta || p.paleta}</strong><br>
-            Estimación inicial: ${formatoEuro(p.precioEstimado)} → Precio propuesto: <strong>${formatoEuro(p.precioFinal)}</strong> (+ 4,90 € envío)
+            Estimación inicial: ${formatoMoneda(p.precioEstimado)} → Precio propuesto: <strong>${formatoMoneda(p.precioFinal)}</strong> (+ ${formatoMoneda(4.9)} envío)
           </div>
         `;
       }
@@ -470,13 +344,13 @@ function iniciarPedidos() {
       if (p.estado === 'Contrapropuesta') {
         accionesHtml = `
           <button type="button" class="btn btn-primario btn-sm" data-accion="aceptar" data-id="${p.id}">
-            Aceptar y confirmar ${formatoEuro(p.precioFinal + 4.9)}
+            Aceptar y confirmar ${formatoMoneda(p.precioFinal + 4.9)}
           </button>
         `;
       } else if (p.estado === 'Confirmado') {
         accionesHtml = `
           <a href="checkout.html?id=${p.id}" class="btn btn-primario btn-sm">
-            Ir al pago ${formatoEuro(p.precioFinal + 4.9)} →
+            Ir al pago ${formatoMoneda(p.precioFinal + 4.9)} →
           </a>
         `;
       } else if (p.estado === 'No viable') {
@@ -512,8 +386,8 @@ function iniciarPedidos() {
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
           <span style="font-size:14px;">
-            Importe diseño: <strong>${formatoEuro(p.precioFinal)}</strong>
-            <span style="color:var(--text-soft); font-size:12.5px;">(+ 4,90 € envío)</span>
+            Importe diseño: <strong>${formatoMoneda(p.precioFinal)}</strong>
+            <span style="color:var(--text-soft); font-size:12.5px;">(+ ${formatoMoneda(4.9)} envío)</span>
           </span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${accionesHtml}
@@ -555,7 +429,7 @@ function iniciarPedidos() {
 }
 
 /* =========================================================
-   5. PÁGINA DE PAGO SEGURO (checkout.html)
+   4. PÁGINA DE PAGO SEGURO (checkout.html)
    ========================================================= */
 function iniciarCheckout() {
   const form = document.querySelector('#form-checkout');
@@ -575,10 +449,10 @@ function iniciarCheckout() {
   document.querySelector('#chk-codigo-etiqueta').textContent = `${pedido.codigo} · ACUERDO CONFIRMADO`;
   document.querySelector('#chk-titulo-regalo').textContent = pedido.titulo;
   document.querySelector('#chk-detalle-regalo').textContent = `${pedido.numFlores} flores · ${pedido.paleta} · ${pedido.extras}`;
-  document.querySelector('#chk-precio-base').textContent = formatoEuro(pedido.precioFinal);
-  document.querySelector('#chk-total').textContent = formatoEuro(totalPagar);
+  document.querySelector('#chk-precio-base').textContent = formatoMoneda(pedido.precioFinal);
+  document.querySelector('#chk-total').textContent = formatoMoneda(totalPagar);
   document.querySelector('#chk-fecha-texto').textContent = `Entrega prevista: ${pedido.fechaEntrega}`;
-  document.querySelector('#btn-pagar-final').textContent = `Pagar ${formatoEuro(totalPagar)} 🔒`;
+  document.querySelector('#btn-pagar-final').textContent = `Pagar ${formatoMoneda(totalPagar)} 🔒`;
 
   if (pedido.nombre && pedido.nombre !== 'Cliente invitado') {
     document.querySelector('#chk-nombre').value = pedido.nombre;
@@ -647,7 +521,7 @@ function iniciarCheckout() {
     pedido.direccionEntrega = `${direccion.value.trim()}, ${cp.value.trim()} ${ciudad.value.trim()}`;
     pedido.metodoPago = metodo;
     pedido.estado = 'Pagado';
-    pedido.mensajeTaller = `¡Pago recibido (${formatoEuro(totalPagar)} con ${metodo})! Estamos preparando tu arreglo para enviarlo a ${pedido.direccionEntrega}.`;
+    pedido.mensajeTaller = `¡Pago recibido (${formatoMoneda(totalPagar)} con ${metodo})! Estamos preparando tu arreglo para enviarlo a ${pedido.direccionEntrega}.`;
 
     guardarPedidos();
     msgEl.textContent = `¡Pedido ${pedido.codigo} pagado con éxito! Redirigiendo a Mis pedidos...`;
@@ -659,7 +533,7 @@ function iniciarCheckout() {
 }
 
 /* =========================================================
-   6. PANEL DEL TALLER (taller.html)
+   5. PANEL DEL TALLER (taller.html)
    ========================================================= */
 function iniciarTaller() {
   const bandeja = document.querySelector('#bandeja-taller');
@@ -680,7 +554,7 @@ function iniciarTaller() {
     formResp.hidden = false;
     document.querySelector('#taller-id').value = solicitud.id;
     document.querySelector('#panel-titulo').textContent = `${solicitud.codigo} · ${solicitud.titulo}`;
-    document.querySelector('#panel-subtitulo').textContent = `Cliente: ${solicitud.nombre} (${solicitud.correo || 'Sin correo'}) · Estimación: ${formatoEuro(solicitud.precioEstimado)}`;
+    document.querySelector('#panel-subtitulo').textContent = `Cliente: ${solicitud.nombre} (${solicitud.correo || 'Sin correo'}) · Estimación: ${formatoMoneda(solicitud.precioEstimado)}`;
     document.querySelector('#taller-paleta').value = solicitud.paletaPropuesta || solicitud.paleta;
     document.querySelector('#taller-fecha').value = solicitud.fechaEntrega;
     document.querySelector('#taller-precio').value = solicitud.precioFinal;
@@ -724,7 +598,7 @@ function iniciarTaller() {
         </div>
         <p style="font-size:13.5px; margin:10px 0;">${p.descripcion}</p>
         <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px;">
-          Paleta: <strong>${p.paleta}</strong> · Importe actual: <strong>${formatoEuro(p.precioFinal)}</strong>
+          Paleta: <strong>${p.paleta}</strong> · Importe actual: <strong>${formatoMoneda(p.precioFinal)}</strong>
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-primario btn-sm" data-gestionar="${p.id}">Responder / Gestionar</button>
@@ -803,7 +677,6 @@ document.addEventListener('DOMContentLoaded', () => {
   actualizarBadgeNavegacion();
   iniciarInicio();
   iniciarProducto();
-  iniciarPersonaliza();
   iniciarPedidos();
   iniciarCheckout();
   iniciarTaller();
