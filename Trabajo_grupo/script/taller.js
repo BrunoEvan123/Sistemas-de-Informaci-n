@@ -1,8 +1,8 @@
 /* =========================================================
    ESPACIO DEL TALLER — taller.js
    Script exclusivo de taller.html (no lo usan otras páginas).
-   Comparte con app.js la misma clave de localStorage, así que
-   las respuestas del taller aparecen en «Mis pedidos».
+   Usa la persistencia compartida de app.js (misma clave de localStorage),
+   así que las respuestas del taller aparecen en «Mis pedidos».
 
    Incluye:
    1. Consulta, búsqueda (sin distinguir tildes), filtros y orden.
@@ -14,77 +14,9 @@
 (function () {
   'use strict';
 
-  const CLAVE_STORAGE = 'aprimeravista-pedidos-v2'; // misma clave que app.js
   const ENVIO = 4.90;
   const PRECIOS_EXTRA = { 'Bombones artesanos': 8, 'Jarrón de cristal': 12 };
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-  /* Copia de los datos de ejemplo de app.js, para «Restaurar datos de ejemplo». */
-  const DATOS_INICIALES = [
-    {
-      id: 1042,
-      codigo: 'APV-1042',
-      tipo: 'Personalizado',
-      titulo: 'Para nuestro aniversario',
-      nombre: 'Lucía Martín',
-      correo: 'lucia.martin@example.com',
-      telefono: '612 345 678',
-      descripcion: 'Un ramo romántico de 18 rosas en rosa empolvado y malva, con envoltorio marfil y lazo de satén. Es para nuestro aniversario.',
-      numFlores: 18,
-      paleta: 'Rosa empolvado y malva',
-      paletaPropuesta: 'Rosa empolvado y marfil',
-      extras: 'Bombones artesanos + Tarjeta con dedicatoria',
-      dedicatoria: 'Por todo lo vivido y todo lo que nos queda. Te quiero.',
-      fechaEntrega: '2026-11-12',
-      prioridad: 'normal',
-      precioEstimado: 87.00,
-      precioFinal: 91.00,
-      estado: 'Contrapropuesta',
-      mensajeTaller: 'Hola, Lucía. Las rosas malva no están disponibles para tu fecha. Te propongo combinarlas en rosa empolvado y marfil: el resultado será igual de delicado. Mantengo las 18 flores, el lazo y los bombones.'
-    },
-    {
-      id: 1043,
-      codigo: 'APV-1043',
-      tipo: 'Personalizado',
-      titulo: 'Un cielo azul',
-      nombre: 'Lucía Martín',
-      correo: 'lucia.martin@example.com',
-      telefono: '612 345 678',
-      descripcion: 'Ramo especial de 24 rosas preservadas en azul intenso para sorprender en cumpleaños.',
-      numFlores: 24,
-      paleta: 'Azul intenso',
-      paletaPropuesta: '',
-      extras: 'Tarjeta con dedicatoria',
-      dedicatoria: 'Que nunca te falten motivos para sonreír.',
-      fechaEntrega: '2026-10-29',
-      prioridad: 'urgente',
-      precioEstimado: 109.00,
-      precioFinal: 109.00,
-      estado: 'No viable',
-      mensajeTaller: 'Lucía, no podemos conseguir rosas preservadas en azul intenso ni preparar 24 flores para esa fecha tan próxima. Prefiero ser honesta antes de prometerte algo que no podemos cuidar como merece.'
-    },
-    {
-      id: 1044,
-      codigo: 'APV-1044',
-      tipo: 'Personalizado',
-      titulo: 'Un cumpleaños bonito',
-      nombre: 'Marta López',
-      correo: 'marta.lopez@example.com',
-      telefono: '655 987 321',
-      descripcion: 'Caja floral en tonos melocotón y marfil con tarjeta dedicada para el cumpleaños de mi hermana.',
-      numFlores: 12,
-      paleta: 'Tonos tierra y melocotón',
-      paletaPropuesta: '',
-      extras: 'Jarrón de cristal + Tarjeta con dedicatoria',
-      dedicatoria: 'Feliz vuelta al sol, hermana.',
-      fechaEntrega: '2026-11-15',
-      prioridad: 'normal',
-      precioEstimado: 71.00,
-      precioFinal: 71.00,
-      estado: 'Pendiente de revisión',
-      mensajeTaller: '¡Gracias, Marta! Tu inspiración y tus detalles ya están en el taller. Revisaremos disponibilidad y te responderemos en 1–2 días laborables.'
-    }
-  ];
 
   /* =========================================================
      TRANSICIONES DE ESTADO DEL TALLER
@@ -164,58 +96,33 @@
   /* =========================================================
      DATOS Y UTILIDADES
      ========================================================= */
-  function avisarAlmacenamiento(texto) {
-    const el = document.querySelector('#almacenamiento');
-    if (el) el.textContent = texto;
-  }
-
-  function cargarPedidos() {
-    try {
-      const raw = localStorage.getItem(CLAVE_STORAGE);
-      if (raw === null) {
-        localStorage.setItem(CLAVE_STORAGE, JSON.stringify(DATOS_INICIALES));
-        avisarAlmacenamiento('Datos iniciales cargados y guardados en el navegador.');
-        return structuredClone(DATOS_INICIALES);
-      }
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) throw new Error('Formato inválido en localStorage');
-      avisarAlmacenamiento('Datos recuperados del navegador (persisten al recargar).');
-      return parsed;
-    } catch (err) {
-      console.error(err);
-      avisarAlmacenamiento('Error al leer localStorage; usando datos por defecto en memoria.');
-      return structuredClone(DATOS_INICIALES);
+  /* cargarPedidos(), guardarPedidos(), modificarPedidos(), avisarAlmacenamiento(),
+     DATOS_INICIALES, CLAVE_STORAGE y la variable `pedidos` vienen de app.js,
+     que se carga antes (ver taller.html). Así hay una sola lógica de persistencia. */
+  /* Aplica una transición y confirma la escritura. Si el guardado falla, se
+     restaura el pedido en memoria y se informa que NO se guardó. */
+  function transicionarYGuardar(pedido, nuevoEstado, mensaje, cambios) {
+    const copia = structuredClone(pedido);
+    const r = aplicarTransicion(pedido, nuevoEstado, mensaje, cambios);
+    if (!r.ok) return r;
+    if (!guardarPedidos()) {
+      Object.keys(pedido).forEach(k => delete pedido[k]);
+      Object.assign(pedido, copia);
+      return { ok: false, error: 'No se pudo guardar el cambio; la solicitud conserva su estado anterior. Reintenta.' };
     }
+    return r;
   }
 
-  function guardarPedidos() {
-
-    try {
-      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(pedidos));
-      avisarAlmacenamiento('Cambios guardados correctamente en este navegador.');
-      return true;
-    } catch (err) {
-      console.error(err);
-      avisarAlmacenamiento('No se pudo guardar en localStorage.');
-      return false;
-    }
-  }
   function actualizarBadgePedidos() {
-      const badge = document.querySelector('#badge-pedidos');
-      if (badge) badge.textContent = String(pedidos.length);
+    const badge = document.querySelector('#badge-pedidos');
+    if (badge) badge.textContent = String(pedidos.length);
   }
-
-  let pedidos = cargarPedidos();
 
   /* Antes de modificar se relee el almacenamiento, por si el cliente
      respondió en otra pestaña (por ejemplo, aceptó la contrapropuesta). */
   function obtenerPedidoActualizado(id) {
     pedidos = cargarPedidos();
     return pedidos.find(p => Number(p.id) === Number(id)) || null;
-  }
-
-  function formatoEuro(valor) {
-    return Number(valor).toFixed(2).replace('.', ',') + ' €';
   }
 
   function formatoFecha(valor) {
@@ -479,13 +386,13 @@
               </div>
               <div>
                 <label for="taller-envio">Envío</label>
-                <input id="taller-envio" type="text" value="${formatoEuro(ENVIO)}" readonly>
+                <input id="taller-envio" type="text" value="${formatoMoneda(ENVIO)}" readonly>
               </div>
             </div>
             <p class="error" id="error-taller-precio"></p>
             <div class="tl-total">
               <span>Total final · IVA incluido</span>
-              <strong id="taller-total">${formatoEuro(d.total)}</strong>
+              <strong id="taller-total">${formatoMoneda(d.total)}</strong>
             </div>
           </div>
           <label for="taller-mensaje">Mensaje para ${primerNombre(p)} *</label>
@@ -529,7 +436,7 @@
             <p class="tl-contacto"><strong>${p.nombre}</strong> · ${p.correo || 'Sin correo'}${p.telefono ? ` · ${p.telefono}` : ''}</p>
             <p class="tl-cita">«${p.descripcion}»</p>
             <p class="tl-meta-linea">${p.numFlores} flores · Paleta: ${p.paleta}${p.paletaPropuesta ? ` → propuesta: ${p.paletaPropuesta}` : ''} · ${p.extras}</p>
-            <p class="tl-meta-linea">Entrega deseada: ${formatoFecha(p.fechaEntrega)} · Estimación: ${formatoEuro(p.precioEstimado)} + envío</p>
+            <p class="tl-meta-linea">Entrega deseada: ${formatoFecha(p.fechaEntrega)} · Estimación: ${formatoMoneda(p.precioEstimado)} + envío</p>
             ${p.dedicatoria ? html`<p class="tl-meta-linea">Dedicatoria: «${p.dedicatoria}»</p>` : ''}
             ${p.prioridad === 'urgente' ? html`<p class="tl-urgente">Urgente${p.justificacion ? html`: ${p.justificacion}` : ''}</p>` : ''}
           </div>
@@ -632,16 +539,15 @@
     function recalcularTotal() {
       const { diseno, complementos } = leerPrecios();
       const total = (Number.isFinite(diseno) ? diseno : 0) + (Number.isFinite(complementos) ? complementos : 0) + ENVIO;
-      detalle.querySelector('#taller-total').textContent = formatoEuro(total);
+      detalle.querySelector('#taller-total').textContent = formatoMoneda(total);
     }
 
     function marcarEnRevision(id) {
       const p = obtenerPedidoActualizado(id);
       if (!p) return renderTodo();
-      const r = aplicarTransicion(p, 'En revisión', '', {
+      const r = transicionarYGuardar(p, 'En revisión', '', {
         mensajeTaller: `¡Gracias, ${primerNombre(p)}! Ya estamos revisando tu idea en el taller. Te responderemos muy pronto.`
       });
-      if (r.ok) guardarPedidos();
       avisoTemporal = r.ok ? `${p.codigo} marcada como «En revisión».` : r.error;
       renderTodo();
     }
@@ -650,8 +556,10 @@
       const p = obtenerPedidoActualizado(id);
       if (!p || p.estado !== 'No viable') return renderTodo();
       if (!confirm(`¿Eliminar ${p.codigo} del registro?`)) return;
-      pedidos = pedidos.filter(x => Number(x.id) !== Number(id));
-      guardarPedidos();
+      if (!modificarPedidos(() => { pedidos = pedidos.filter(x => Number(x.id) !== Number(id)); })) {
+        avisoTemporal = 'No se pudo eliminar: el cambio no se guardó.';
+        return renderTodo();
+      }
       actualizarBadgePedidos();
       seleccionadoId = null;
       renderTodo();
@@ -675,7 +583,7 @@
       }
       if (accion.campos.includes('precio')) {
         const { diseno, complementos } = leerPrecios();
-        if (!Number.isFinite(diseno) || diseno < 10) errores['taller-precio'] = 'El diseño debe costar al menos 10,00 €.';
+        if (!Number.isFinite(diseno) || diseno < 10) errores['taller-precio'] = 'El diseño debe costar al menos S/ 10.00.';
         else if (!Number.isFinite(complementos) || complementos < 0) errores['taller-precio'] = 'Los complementos no pueden ser negativos.';
         else {
           cambios.precioComplementos = Math.round(complementos * 100) / 100;
@@ -712,8 +620,7 @@
         return;
       }
 
-      const r = aplicarTransicion(p, accion.estado, mensaje, cambios);
-      if (r.ok) guardarPedidos();
+      const r = transicionarYGuardar(p, accion.estado, mensaje, cambios);
       avisoTemporal = r.ok
         ? `Respuesta enviada: ${p.codigo} ahora está en «${p.estado}». ${primerNombre(p)} ya la ve en «Mis pedidos».`
         : r.error;
@@ -737,8 +644,13 @@
 
     document.querySelector('#btn-restaurar-demo').addEventListener('click', () => {
       if (!confirm('¿Restaurar las solicitudes de ejemplo originales? Se perderán los cambios hechos en este navegador.')) return;
-      pedidos = structuredClone(DATOS_INICIALES);
-      guardarPedidos();
+      const bloqueoAnterior = almacenamientoBloqueado;
+      almacenamientoBloqueado = false; // restauración pedida de forma explícita
+      if (!modificarPedidos(() => { pedidos = structuredClone(DATOS_INICIALES); })) {
+        almacenamientoBloqueado = bloqueoAnterior;
+        avisoTemporal = 'No se pudieron restaurar los datos de ejemplo.';
+        return renderTodo();
+      }
       seleccionadoId = null;
       history.replaceState(null, '', 'taller.html');
       if (!seleccionadoId) seleccionadoId = Number(solicitudesVisibles()[0]?.id) || null;

@@ -2,6 +2,7 @@ const CLAVE_STORAGE = 'aprimeravista-pedidos-v2';
 const EN_SUBCARPETA = window.location.pathname.includes('/indice/');
 const RUTA_BASE = EN_SUBCARPETA ? '../' : '';
 const RUTA_PAGES = EN_SUBCARPETA ? '' : 'indice/';
+
 const CATALOGO = [
   {
     id: 'siempre-tu',
@@ -10,7 +11,7 @@ const CATALOGO = [
     etiqueta: 'El más querido',
     subtitulo: '12 rosas preservadas · Rosa empolvado',
     precio: 59.00,
-    imagen: 'img/siempre-tu.jpg',
+    imagen: 'img/ramo_cerdito_rosa.png',
     descripcion: 'Doce rosas naturales preservadas en rosa empolvado, abrazadas por un envoltorio marfil y un lazo de satén. Para decir «te elegiría otra vez».'
   },
   {
@@ -30,7 +31,7 @@ const CATALOGO = [
     etiqueta: 'Edición especial',
     subtitulo: 'Rosas e hortensias preservadas',
     precio: 69.00,
-    imagen: 'img/jardin-nosotros.jpg',
+    imagen: 'img/ramo_osito_fresas.png',
     descripcion: 'Composición romántica de rosas pastel, hortensias preservadas y eucalipto natural.'
   },
   {
@@ -40,7 +41,7 @@ const CATALOGO = [
     etiqueta: 'Un bonito comienzo',
     subtitulo: '3 rosas preservadas · Rosa antiguo',
     precio: 29.00,
-    imagen: 'img/pequeno-amor.jpg',
+    imagen: 'img/maceta_flores_corazones.png',
     descripcion: 'Un detalle delicado de tres rosas preservadas en tono rosa antiguo con envoltorio de lino.'
   }
 ];
@@ -116,21 +117,54 @@ function avisarAlmacenamiento(texto) {
   if (el) el.textContent = texto;
 }
 
+// Persistencia central: validar datos antes de utilizarlos y confirmar cada escritura.
+const CLAVE_CONSECUTIVO = 'aprimeravista-ultimo-id-v1';
+let almacenamientoBloqueado = false;
+const CAMPOS_TEXTO_PEDIDO = ['codigo', 'tipo', 'titulo', 'nombre', 'estado'];
+
+function validarColeccionPedidos(datos) {
+  if (!Array.isArray(datos)) throw new Error('La colección de pedidos debe ser un arreglo.');
+  const ids = new Set();
+  const codigos = new Set();
+  for (const p of datos) {
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('Registro de pedido inválido.');
+    if (!Number.isSafeInteger(p.id) || p.id <= 0) throw new Error('ID de pedido inválido.');
+    if (ids.has(p.id)) throw new Error('Identificador de pedido duplicado.');
+    ids.add(p.id);
+    if (CAMPOS_TEXTO_PEDIDO.some(campo => typeof p[campo] !== 'string' || !p[campo].trim())) {
+      throw new Error('El pedido carece de campos de identificación obligatorios.');
+    }
+    if (p.codigo !== `APV-${p.id}` || codigos.has(p.codigo)) throw new Error('Código de pedido inválido o duplicado.');
+    codigos.add(p.codigo);
+    if (!Number.isFinite(p.precioEstimado) || p.precioEstimado < 0 ||
+        !Number.isFinite(p.precioFinal) || p.precioFinal < 0) throw new Error('Precio inválido.');
+    if (typeof p.numFlores !== 'number' || !Number.isFinite(p.numFlores) || p.numFlores < 0) {
+      throw new Error('Cantidad de flores inválida.');
+    }
+    if (p.referenciasVisuales !== undefined && !Array.isArray(p.referenciasVisuales)) {
+      throw new Error('Referencias visuales inválidas.');
+    }
+  }
+  return datos;
+}
+
 function cargarPedidos() {
   try {
     const raw = localStorage.getItem(CLAVE_STORAGE);
     if (raw === null) {
-      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(DATOS_INICIALES));
-      avisarAlmacenamiento('Datos iniciales cargados y guardados en el navegador.');
-      return structuredClone(DATOS_INICIALES);
+      const iniciales = structuredClone(DATOS_INICIALES);
+      validarColeccionPedidos(iniciales);
+      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(iniciales));
+      avisarAlmacenamiento('Datos de ejemplo guardados en este navegador.');
+      return iniciales;
     }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error('Formato inválido en localStorage');
-    avisarAlmacenamiento('Datos recuperados del navegador (persisten al recargar).');
-    return parsed;
+    const datos = validarColeccionPedidos(JSON.parse(raw));
+    avisarAlmacenamiento('Datos válidos recuperados del navegador.');
+    return datos;
   } catch (err) {
-    console.error(err);
-    avisarAlmacenamiento('Error al leer localStorage; usando datos por defecto en memoria.');
+    almacenamientoBloqueado = true;
+    console.error('Error al recuperar pedidos:', err);
+    avisarAlmacenamiento('No se pudieron recuperar los registros. Se muestran ejemplos solo en memoria; los datos guardados no se sobrescribieron.');
     return structuredClone(DATOS_INICIALES);
   }
 }
@@ -138,24 +172,61 @@ function cargarPedidos() {
 let pedidos = cargarPedidos();
 
 function guardarPedidos() {
+  if (almacenamientoBloqueado) {
+    avisarAlmacenamiento('Los datos guardados no son válidos. Corrige o respalda el almacenamiento antes de registrar cambios.');
+    return false;
+  }
   try {
-    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(pedidos));
+    validarColeccionPedidos(pedidos);
+    const serializado = JSON.stringify(pedidos);
+    localStorage.setItem(CLAVE_STORAGE, serializado);
+    // El consecutivo complementa el mayor ID actual, incluso tras eliminar registros.
+    try {
+      const anterior = Number(localStorage.getItem(CLAVE_CONSECUTIVO)) || 1044;
+      const maximo = pedidos.reduce((max, p) => Math.max(max, p.id), anterior);
+      localStorage.setItem(CLAVE_CONSECUTIVO, String(maximo));
+    } catch (err) {
+      console.warn('No se pudo actualizar el consecutivo auxiliar:', err);
+    }
     avisarAlmacenamiento('Cambios guardados correctamente en este navegador.');
     actualizarBadgeNavegacion();
     return true;
   } catch (err) {
-    console.error(err);
-    avisarAlmacenamiento('No se pudo guardar en localStorage.');
+    console.error('Error de persistencia:', err);
+    avisarAlmacenamiento('Error: los cambios no se guardaron. Reintenta la operación.');
     return false;
   }
 }
 
-function formatoEuro(valor) {
-  return Number(valor).toFixed(2).replace('.', ',') + ' €';
+// Cambios atómicos desde la interfaz: si la escritura falla, restauramos la memoria.
+function modificarPedidos(operacion) {
+  const anterior = structuredClone(pedidos);
+  try {
+    operacion();
+    if (!guardarPedidos()) {
+      pedidos = anterior;
+      return false;
+    }
+    return true;
+  } catch (err) {
+    pedidos = anterior;
+    console.error('Operación cancelada:', err);
+    avisarAlmacenamiento('No se pudo completar la operación: ' + err.message);
+    return false;
+  }
+}
+
+function formatoMoneda(valor) {
+  return new Intl.NumberFormat('es-PE', {
+    style: 'currency', currency: 'PEN', minimumFractionDigits: 2, maximumFractionDigits: 2
+  }).format(valor);
 }
 
 function siguienteNumeroId() {
-  return pedidos.reduce((max, p) => Math.max(max, p.id), 1044) + 1;
+  let ultimoGuardado = 1044;
+  try { ultimoGuardado = Number(localStorage.getItem(CLAVE_CONSECUTIVO)) || 1044; }
+  catch (err) { console.warn('Consecutivo no disponible:', err); }
+  return pedidos.reduce((max, p) => Math.max(max, p.id), Math.max(1044, ultimoGuardado)) + 1;
 }
 
 function actualizarBadgeNavegacion() {
@@ -197,14 +268,14 @@ function iniciarInicio() {
       card.innerHTML = `
         <div>
           <div class="ilustracion-ramo">
-           <span class="pill-tag">${item.etiqueta}</span>
+            <span class="pill-tag">${item.etiqueta}</span>
            <img src="${RUTA_BASE}${item.imagen}" alt="${item.nombre}" class="foto-producto">
           </div>
           <h3>${item.nombre}</h3>
           <p style="font-size:13px; color:var(--text-muted); margin:0;">${item.subtitulo}</p>
         </div>
         <div class="precio-row">
-          <span class="precio">${formatoEuro(item.precio)}</span>
+          <span class="precio">${formatoMoneda(item.precio)}</span>
           <a href="${RUTA_PAGES}producto.html?id=${item.id}" class="btn btn-suave btn-sm">Elegir regalo</a>
         </div>
       `;
@@ -237,19 +308,20 @@ function iniciarProducto() {
   document.querySelector('#crumb-nombre').textContent = prod.nombre;
   document.querySelector('#prod-etiqueta').textContent = prod.etiqueta;
   document.querySelector('#prod-titulo').textContent = prod.nombre;
-  document.querySelector('#prod-precio').textContent = formatoEuro(prod.precio);
+  document.querySelector('#prod-precio').textContent = formatoMoneda(prod.precio);
   document.querySelector('#prod-descripcion').textContent = prod.descripcion;
   const imgProd = document.querySelector('#prod-imagen');
   if (imgProd) {
     imgProd.src = `${RUTA_BASE}${prod.imagen}`;
     imgProd.alt = prod.nombre;
   }
+
   const inputCant = document.querySelector('#dir-cantidad');
   const btnComprar = document.querySelector('#btn-comprar-ahora');
 
   function actualizarBoton() {
     const cant = Math.max(1, parseInt(inputCant.value, 10) || 1);
-    btnComprar.textContent = `Comprar ahora ${formatoEuro(prod.precio * cant)} →`;
+    btnComprar.textContent = `Comprar ahora ${formatoMoneda(prod.precio * cant)} →`;
   }
   inputCant.addEventListener('input', actualizarBoton);
   actualizarBoton();
@@ -290,142 +362,13 @@ function iniciarProducto() {
       mensajeTaller: 'Diseño en stock reservado. Listo para completar datos de entrega y pago.'
     };
 
-    pedidos.unshift(nuevoPedido);
-    guardarPedidos();
+    if (!modificarPedidos(() => pedidos.unshift(nuevoPedido))) return;
     window.location.href = `checkout.html?id=${nuevoPedido.id}`;
   });
 }
 
 /* =========================================================
-   3. PÁGINA PERSONALIZA TU REGALO (personaliza.html)
-   ========================================================= */
-function iniciarPersonaliza() {
-  const form = document.querySelector('#form-personaliza');
-  if (!form) return;
-
-  const numFlores = document.querySelector('#num-flores');
-  const extraBombones = document.querySelector('#extra-bombones');
-  const extraJarron = document.querySelector('#extra-jarron');
-  const prioridad = document.querySelector('#prioridad');
-  const bloqueJust = document.querySelector('#bloque-justificacion');
-  const mensaje = document.querySelector('#mensaje');
-
-  function calcularEstimacion() {
-    const flores = Math.min(50, Math.max(3, parseInt(numFlores.value, 10) || 18));
-    // Precio base escalado por cantidad de flores
-    const precioFlores = 25 + flores * 3;
-    const precioBombones = extraBombones.checked ? 8 : 0;
-    const precioJarron = extraJarron.checked ? 12 : 0;
-    const total = precioFlores + precioBombones + precioJarron;
-
-    document.querySelector('#res-flores-txt').textContent = `${flores} rosas preservadas`;
-    document.querySelector('#res-flores-precio').textContent = formatoEuro(precioFlores);
-    document.querySelector('#res-bombones-row').hidden = !extraBombones.checked;
-    document.querySelector('#res-jarron-row').hidden = !extraJarron.checked;
-    document.querySelector('#res-total-estimado').textContent = formatoEuro(total);
-    return total;
-  }
-
-  [numFlores, extraBombones, extraJarron].forEach(el => {
-    el.addEventListener('input', calcularEstimacion);
-    el.addEventListener('change', calcularEstimacion);
-  });
-
-  prioridad.addEventListener('change', () => {
-    bloqueJust.hidden = prioridad.value !== 'urgente';
-    mensaje.textContent = '';
-  });
-
-  calcularEstimacion();
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const errores = {};
-
-    const tituloIdea = document.querySelector('#titulo-idea');
-    const descripcion = document.querySelector('#descripcion');
-    const justificacion = document.querySelector('#justificacion');
-    const nombre = document.querySelector('#nombre');
-    const correo = document.querySelector('#correo');
-    const telefono = document.querySelector('#telefono');
-    const fechaEntrega = document.querySelector('#fecha-entrega');
-    const acepto = document.querySelector('#acepto-privacidad');
-
-    const floresVal = parseInt(numFlores.value, 10);
-
-    if (!tituloIdea.value.trim()) errores['titulo-idea'] = 'Escribe un nombre para identificar tu regalo.';
-    if (descripcion.value.trim().length < 15) errores['descripcion'] = 'Describe tu idea con al menos 15 caracteres.';
-    if (!Number.isInteger(floresVal) || floresVal < 3 || floresVal > 50) errores['num-flores'] = 'Elige entre 3 y 50 flores.';
-    if (prioridad.value === 'urgente' && justificacion.value.trim().length < 10) {
-      errores['justificacion'] = 'Justifica la urgencia con al menos 10 caracteres.';
-    }
-    if (!nombre.value.trim()) errores['nombre'] = 'Escribe tu nombre y apellidos.';
-    if (!correo.value.trim() || !correo.validity.valid) errores['correo'] = 'Introduce un correo electrónico válido.';
-    if (telefono.value.trim().length < 7) errores['telefono'] = 'Introduce un teléfono de contacto válido.';
-    if (!fechaEntrega.value) errores['fecha-entrega'] = 'Selecciona la fecha deseada de entrega.';
-    if (!acepto.checked) errores['acepto-privacidad'] = 'Debes aceptar la política de privacidad para enviar la propuesta.';
-
-    const camposValidados = [
-      'titulo-idea', 'descripcion', 'num-flores', 'justificacion',
-      'nombre', 'correo', 'telefono', 'fecha-entrega', 'acepto-privacidad'
-    ];
-
-    camposValidados.forEach(campo => {
-      const errEl = document.querySelector('#error-' + campo);
-      const inpEl = document.querySelector('#' + campo);
-      if (errEl) errEl.textContent = errores[campo] || '';
-      if (inpEl) inpEl.setAttribute('aria-invalid', String(Boolean(errores[campo])));
-    });
-
-    const listaErrores = Object.keys(errores);
-    if (listaErrores.length > 0) {
-      mensaje.textContent = 'Revisa los campos marcados antes de enviar tu solicitud.';
-      document.querySelector('#' + listaErrores[0]).focus();
-      return;
-    }
-
-    const totalEst = calcularEstimacion();
-    const extrasLista = [];
-    if (extraBombones.checked) extrasLista.push('Bombones artesanos');
-    if (extraJarron.checked) extrasLista.push('Jarrón de cristal');
-    extrasLista.push('Tarjeta con dedicatoria');
-
-    const nuevoId = siguienteNumeroId();
-    const nuevaSolicitud = {
-      id: nuevoId,
-      codigo: `APV-${nuevoId}`,
-      tipo: 'Personalizado',
-      titulo: tituloIdea.value.trim(),
-      nombre: nombre.value.trim(),
-      correo: correo.value.trim(),
-      telefono: telefono.value.trim(),
-      descripcion: descripcion.value.trim(),
-      numFlores: floresVal,
-      paleta: document.querySelector('#paleta').value,
-      paletaPropuesta: '',
-      extras: extrasLista.join(' + '),
-      dedicatoria: document.querySelector('#dedicatoria').value.trim(),
-      fechaEntrega: fechaEntrega.value,
-      prioridad: prioridad.value,
-      justificacion: prioridad.value === 'urgente' ? justificacion.value.trim() : '',
-      precioEstimado: totalEst,
-      precioFinal: totalEst,
-      estado: 'Pendiente de revisión',
-      mensajeTaller: `¡Gracias, ${nombre.value.trim().split(' ')[0]}! Tu inspiración y tus detalles ya están en el taller. Elena revisará la disponibilidad de las flores y te responderá en 1–2 días laborables.`
-    };
-
-    pedidos.unshift(nuevaSolicitud);
-    guardarPedidos();
-    mensaje.textContent = `¡Solicitud ${nuevaSolicitud.codigo} registrada con éxito! Redirigiendo a Mis pedidos...`;
-
-    setTimeout(() => {
-      window.location.href = 'pedidos.html';
-    }, 900);
-  });
-}
-
-/* =========================================================
-   4. PÁGINA MIS PEDIDOS (pedidos.html)
+   3. PÁGINA MIS PEDIDOS (pedidos.html)
    ========================================================= */
 function iniciarPedidos() {
   const contenedor = document.querySelector('#lista-pedidos');
@@ -470,7 +413,7 @@ function iniciarPedidos() {
           <div class="comparativa-box">
             <strong>Propuesta alternativa del taller:</strong><br>
             Paleta original: <em>${p.paleta}</em> → Propuesta: <strong>${p.paletaPropuesta || p.paleta}</strong><br>
-            Estimación inicial: ${formatoEuro(p.precioEstimado)} → Precio propuesto: <strong>${formatoEuro(p.precioFinal)}</strong> (+ 4,90 € envío)
+            Estimación inicial: ${formatoMoneda(p.precioEstimado)} → Precio propuesto: <strong>${formatoMoneda(p.precioFinal)}</strong> (+ ${formatoMoneda(4.9)} envío)
           </div>
         `;
       }
@@ -479,13 +422,13 @@ function iniciarPedidos() {
       if (p.estado === 'Contrapropuesta') {
         accionesHtml = `
           <button type="button" class="btn btn-primario btn-sm" data-accion="aceptar" data-id="${p.id}">
-            Aceptar y confirmar ${formatoEuro(p.precioFinal + 4.9)}
+            Aceptar y confirmar ${formatoMoneda(p.precioFinal + 4.9)}
           </button>
         `;
       } else if (p.estado === 'Confirmado') {
         accionesHtml = `
           <a href="checkout.html?id=${p.id}" class="btn btn-primario btn-sm">
-            Ir al pago ${formatoEuro(p.precioFinal + 4.9)} →
+            Ir al pago ${formatoMoneda(p.precioFinal + 4.9)} →
           </a>
         `;
       } else if (p.estado === 'No viable') {
@@ -521,8 +464,8 @@ function iniciarPedidos() {
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
           <span style="font-size:14px;">
-            Importe diseño: <strong>${formatoEuro(p.precioFinal)}</strong>
-            <span style="color:var(--text-soft); font-size:12.5px;">(+ 4,90 € envío)</span>
+            Importe diseño: <strong>${formatoMoneda(p.precioFinal)}</strong>
+            <span style="color:var(--text-soft); font-size:12.5px;">(+ ${formatoMoneda(4.9)} envío)</span>
           </span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${accionesHtml}
@@ -539,10 +482,11 @@ function iniciarPedidos() {
         const id = Number(btn.dataset.id);
         const target = pedidos.find(x => x.id === id);
         if (!target) return;
+        if (!modificarPedidos(() => {
         target.estado = 'Confirmado';
         target.paleta = target.paletaPropuesta || target.paleta;
         target.mensajeTaller = `¡Qué ilusión dar forma a «${target.titulo}»! Has aceptado la propuesta. El diseño y el precio final ya están confirmados: ahora puedes completar el pago.`;
-        guardarPedidos();
+        })) return;
         renderPedidos();
       });
     });
@@ -551,8 +495,7 @@ function iniciarPedidos() {
       btn.addEventListener('click', () => {
         const id = Number(btn.dataset.id);
         if (!confirm('¿Seguro que deseas eliminar esta solicitud?')) return;
-        pedidos = pedidos.filter(x => x.id !== id);
-        guardarPedidos();
+        if (!modificarPedidos(() => { pedidos = pedidos.filter(x => x.id !== id); })) return;
         renderPedidos();
       });
     });
@@ -564,7 +507,7 @@ function iniciarPedidos() {
 }
 
 /* =========================================================
-   5. PÁGINA DE PAGO SEGURO (checkout.html)
+   4. PÁGINA DE PAGO SEGURO (checkout.html)
    ========================================================= */
 function iniciarCheckout() {
   const form = document.querySelector('#form-checkout');
@@ -584,10 +527,10 @@ function iniciarCheckout() {
   document.querySelector('#chk-codigo-etiqueta').textContent = `${pedido.codigo} · ACUERDO CONFIRMADO`;
   document.querySelector('#chk-titulo-regalo').textContent = pedido.titulo;
   document.querySelector('#chk-detalle-regalo').textContent = `${pedido.numFlores} flores · ${pedido.paleta} · ${pedido.extras}`;
-  document.querySelector('#chk-precio-base').textContent = formatoEuro(pedido.precioFinal);
-  document.querySelector('#chk-total').textContent = formatoEuro(totalPagar);
+  document.querySelector('#chk-precio-base').textContent = formatoMoneda(pedido.precioFinal);
+  document.querySelector('#chk-total').textContent = formatoMoneda(totalPagar);
   document.querySelector('#chk-fecha-texto').textContent = `Entrega prevista: ${pedido.fechaEntrega}`;
-  document.querySelector('#btn-pagar-final').textContent = `Pagar ${formatoEuro(totalPagar)} 🔒`;
+  document.querySelector('#btn-pagar-final').textContent = `Pagar ${formatoMoneda(totalPagar)} 🔒`;
 
   if (pedido.nombre && pedido.nombre !== 'Cliente invitado') {
     document.querySelector('#chk-nombre').value = pedido.nombre;
@@ -650,15 +593,19 @@ function iniciarCheckout() {
       return;
     }
 
+    if (!modificarPedidos(() => {
     pedido.nombre = nombre.value.trim();
     pedido.correo = correo.value.trim();
     pedido.telefono = telefono.value.trim();
     pedido.direccionEntrega = `${direccion.value.trim()}, ${cp.value.trim()} ${ciudad.value.trim()}`;
     pedido.metodoPago = metodo;
     pedido.estado = 'Pagado';
-    pedido.mensajeTaller = `¡Pago recibido (${formatoEuro(totalPagar)} con ${metodo})! Estamos preparando tu arreglo para enviarlo a ${pedido.direccionEntrega}.`;
+    pedido.mensajeTaller = `¡Pago recibido (${formatoMoneda(totalPagar)} con ${metodo})! Estamos preparando tu arreglo para enviarlo a ${pedido.direccionEntrega}.`;
 
-    guardarPedidos();
+    })) {
+      msgEl.textContent = 'El pago simulado no se guardó. Puedes reintentarlo.';
+      return;
+    }
     msgEl.textContent = `¡Pedido ${pedido.codigo} pagado con éxito! Redirigiendo a Mis pedidos...`;
 
     setTimeout(() => {
@@ -667,153 +614,11 @@ function iniciarCheckout() {
   });
 }
 
-/* =========================================================
-   6. PANEL DEL TALLER (taller.html)
-   ========================================================= */
-function iniciarTaller() {
-  const bandeja = document.querySelector('#bandeja-taller');
-  if (!bandeja) return;
-
-  const inputBuscar = document.querySelector('#buscar-taller');
-  const selectFiltro = document.querySelector('#filtro-taller');
-  const contador = document.querySelector('#contador-taller');
-  const formResp = document.querySelector('#form-respuesta-taller');
-  const selectAccion = document.querySelector('#taller-accion');
-  const grupoContra = document.querySelector('#grupo-contrapropuesta');
-
-  selectAccion.addEventListener('change', () => {
-    grupoContra.hidden = selectAccion.value === 'No viable';
-  });
-
-  function abrirGestion(solicitud) {
-    formResp.hidden = false;
-    document.querySelector('#taller-id').value = solicitud.id;
-    document.querySelector('#panel-titulo').textContent = `${solicitud.codigo} · ${solicitud.titulo}`;
-    document.querySelector('#panel-subtitulo').textContent = `Cliente: ${solicitud.nombre} (${solicitud.correo || 'Sin correo'}) · Estimación: ${formatoEuro(solicitud.precioEstimado)}`;
-    document.querySelector('#taller-paleta').value = solicitud.paletaPropuesta || solicitud.paleta;
-    document.querySelector('#taller-fecha').value = solicitud.fechaEntrega;
-    document.querySelector('#taller-precio').value = solicitud.precioFinal;
-    document.querySelector('#taller-mensaje').value = '';
-    document.querySelector('#mensaje-taller-status').textContent = '';
-    selectAccion.value = 'Contrapropuesta';
-    grupoContra.hidden = false;
-  }
-
-  function renderBandeja() {
-    const q = inputBuscar.value.trim().toLowerCase();
-    const f = selectFiltro.value;
-
-    const visibles = pedidos.filter(p => {
-      const matchQ = `${p.codigo} ${p.nombre} ${p.titulo} ${p.descripcion}`.toLowerCase().includes(q);
-      const matchF = f === 'todos' || p.estado === f;
-      return matchQ && matchF;
-    });
-
-    contador.textContent = `${pedidos.length} solicitudes en el taller · ${visibles.length} mostradas.`;
-    bandeja.replaceChildren();
-
-    if (visibles.length === 0) {
-      bandeja.innerHTML = `<div class="bloque-form"><p style="margin:0; color:var(--text-muted);">No hay solicitudes en esta vista.</p></div>`;
-      return;
-    }
-
-    visibles.forEach(p => {
-      const card = document.createElement('article');
-      card.className = 'card-solicitud';
-      card.innerHTML = `
-        <div class="card-solicitud-top">
-          <div>
-            <span class="etiqueta" style="margin-bottom:4px;">${p.codigo} · ${p.prioridad === 'urgente' ? 'URGENTE' : 'NORMAL'}</span>
-            <h3>${p.titulo}</h3>
-            <p style="font-size:13px; color:var(--text-muted); margin:0;">
-              ${p.nombre} · Entrega deseada: ${p.fechaEntrega} · ${p.numFlores} flores
-            </p>
-          </div>
-          <span class="badge-estado ${claseBadgeEstado(p.estado)}">${p.estado}</span>
-        </div>
-        <p style="font-size:13.5px; margin:10px 0;">${p.descripcion}</p>
-        <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px;">
-          Paleta: <strong>${p.paleta}</strong> · Importe actual: <strong>${formatoEuro(p.precioFinal)}</strong>
-        </p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primario btn-sm" data-gestionar="${p.id}">Responder / Gestionar</button>
-          <button type="button" class="btn btn-peligro btn-sm" data-borrar="${p.id}">Eliminar</button>
-        </div>
-      `;
-      bandeja.append(card);
-    });
-
-    bandeja.querySelectorAll('button[data-gestionar]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sol = pedidos.find(x => x.id === Number(btn.dataset.gestionar));
-        if (sol) abrirGestion(sol);
-      });
-    });
-
-    bandeja.querySelectorAll('button[data-borrar]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (!confirm('¿Eliminar esta solicitud del registro?')) return;
-        pedidos = pedidos.filter(x => x.id !== Number(btn.dataset.borrar));
-        guardarPedidos();
-        renderBandeja();
-      });
-    });
-  }
-
-  formResp.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const id = Number(document.querySelector('#taller-id').value);
-    const sol = pedidos.find(x => x.id === id);
-    if (!sol) return;
-
-    const msgInput = document.querySelector('#taller-mensaje');
-    const errMsg = document.querySelector('#error-taller-mensaje');
-    errMsg.textContent = '';
-
-    if (msgInput.value.trim().length < 10) {
-      errMsg.textContent = 'Escribe un mensaje de al menos 10 caracteres para el cliente.';
-      msgInput.focus();
-      return;
-    }
-
-    const accion = selectAccion.value;
-    sol.estado = accion;
-    sol.mensajeTaller = msgInput.value.trim();
-
-    if (accion !== 'No viable') {
-      const nuevaPaleta = document.querySelector('#taller-paleta').value.trim();
-      const nuevaFecha = document.querySelector('#taller-fecha').value;
-      const nuevoPrecio = parseFloat(document.querySelector('#taller-precio').value);
-      if (nuevaPaleta) sol.paletaPropuesta = nuevaPaleta;
-      if (nuevaFecha) sol.fechaEntrega = nuevaFecha;
-      if (!Number.isNaN(nuevoPrecio) && nuevoPrecio > 0) sol.precioFinal = nuevoPrecio;
-    }
-
-    guardarPedidos();
-    renderBandeja();
-    document.querySelector('#mensaje-taller-status').textContent =
-      `Respuesta guardada (${accion}). Ya es visible en «Mis pedidos».`;
-  });
-
-  document.querySelector('#btn-restaurar-demo').addEventListener('click', () => {
-    if (!confirm('¿Restaurar las solicitudes de ejemplo originales?')) return;
-    pedidos = structuredClone(DATOS_INICIALES);
-    guardarPedidos();
-    renderBandeja();
-  });
-
-  inputBuscar.addEventListener('input', renderBandeja);
-  selectFiltro.addEventListener('change', renderBandeja);
-  renderBandeja();
-}
-
 /* Inicialización global */
 document.addEventListener('DOMContentLoaded', () => {
   actualizarBadgeNavegacion();
   iniciarInicio();
   iniciarProducto();
-  iniciarPersonaliza();
   iniciarPedidos();
   iniciarCheckout();
-  iniciarTaller();
 });
