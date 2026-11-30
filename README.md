@@ -110,7 +110,7 @@ Sistemas-de-Informaci-n/
 │   ├── <carpetas por módulo>/     # 10 capturas PNG (tienda, producto, personaliza, taller, pago, persistencia)
 │   └── scripts/                   # Servidor y guion de la verificación en navegador
 │
-└── README.md                      # Presentación y documentación ✦                # Presentación y documentación ✦
+└── README.md                      # Presentación y documentación ✦ 
 ```
 
 ## ✦ Ejecución local
@@ -219,7 +219,7 @@ Para colaborar con el código, recomendamos crear una rama para cada cambio, red
 
 Por un tema de **seguridad** no incluir contraseñas, tokens, credenciales de base de datos ni información personal de clientes en este repositorio público.
 
-Pendientes del equipo: la revisión del contenido comercial del catálogo (descripciones y precios definitivos de las flores de limpiapipas), la política de privacidad y la verificación visual final de los módulos de adelanto y pedido.
+Pendientes del equipo: la revisión del contenido comercial del catálogo (descripciones y precios definitivos de las flores de limpiapipas) y la política de privacidad.
 
 ---
 
