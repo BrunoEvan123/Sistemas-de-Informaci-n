@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cuéntanos cómo imaginas tus flores de limpiapipas y envía una solicitud de personalización.">
+    <title>Personaliza tu pedido — A primera vista</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/estilos.css">
+    <link rel="stylesheet" href="../styles/personaliza.css">
+    <script src="../script/app.js" defer></script>
+    <script src="../script/referencias.js" defer></script>
+    <script src="../script/personaliza.js" defer></script>
+</head>
+<body data-pagina="personaliza">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="../index.html" class="brand">
+                <span class="brand-title">A primera vista</span>
+                <span class="brand-sub">FLORES QUE SE QUEDAN</span>
+            </a>
+            <nav class="nav-links" aria-label="Navegación principal">
+                <a href="../index.html">Tienda</a>
+                <a href="personaliza.html" class="activo" aria-current="page">Personaliza tu regalo</a>
+                <a href="pedidos.html">Mis pedidos <span class="nav-badge" id="badge-pedidos">0</span></a>
+                <a href="taller.html">Espacio del taller</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenedor personaliza-pagina">
+        <span class="etiqueta">UN REGALO QUE SOLO PUEDE SER VUESTRO</span>
+        <h1>Cuéntanos lo que imaginas.</h1>
+        <p class="subtitulo">Lo diseñamos contigo. Primero revisamos tu idea y acordamos los detalles. Solo pagas cuando el diseño y el precio estén confirmados.</p>
+
+        <ol class="stepper personaliza-stepper" aria-label="Etapas de tu pedido">
+            <li class="step-item actual" aria-current="step">01. Tu idea</li>
+            <li class="step-item">02. Revisión</li>
+            <li class="step-item">03. Acuerdo y pago</li>
+        </ol>
+
+        <div class="grid-dos-col personaliza-grid">
+            <form id="form-personaliza" novalidate>
+                <section class="bloque-form" aria-labelledby="titulo-seccion-idea">
+                    <h2 id="titulo-seccion-idea">01. Ese regalo que tienes en mente</h2>
+
+                    <label for="titulo-idea">Nombre de tu idea <span aria-hidden="true">*</span></label>
+                    <input id="titulo-idea" name="tituloIdea" type="text" maxlength="100" autocomplete="off" placeholder="Ej. Flores para un cumpleaños" required aria-describedby="error-titulo-idea">
+                    <p class="error" id="error-titulo-idea"></p>
+
+                    <label for="descripcion">¿Cómo te gustaría que fuera? (mínimo 15 caracteres) <span aria-hidden="true">*</span></label>
+                    <textarea id="descripcion" name="descripcion" minlength="15" maxlength="1500" placeholder="Cuéntanos los colores, la forma y los detalles que imaginas..." required aria-describedby="error-descripcion"></textarea>
+                    <p class="error" id="error-descripcion"></p>
+
+                    <fieldset class="referencias">
+                        <legend>Imágenes de referencia <span class="texto-opcional">· Opcional</span></legend>
+                        
+                        <label class="zona-archivos" id="zona-archivos" for="referencias-visuales" tabindex="0" aria-describedby="ayuda-referencias">
+                            <svg class="icono-carga" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                                <path d="M5 23V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v13M5 22l7-8 5 5M16 26v-8m-4 4 4-4 4 4" />
+                                <circle cx="11" cy="9" r="2" />
+                            </svg>
+                            <span class="zona-archivos-titulo texto-escritorio">Arrastra tus imágenes o elige archivos</span>
+                            <span class="zona-archivos-titulo texto-movil">Toca para subir imágenes</span>
+                            <span class="zona-archivos-ayuda" id="ayuda-referencias">JPG, PNG o WEBP · Máx. 5 imágenes de 10 MB</span>
+                        </label>
+                        <input class="entrada-archivos" id="referencias-visuales" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple aria-label="Seleccionar referencias visuales">
+                        <p class="error" id="error-referencias" role="alert"></p>
+                        <ul class="lista-referencias" id="lista-referencias" aria-label="Imágenes seleccionadas"></ul>
+                    </fieldset>
+                </section>
+
+                <section class="bloque-form" aria-labelledby="titulo-seccion-detalles">
+                    <h2 id="titulo-seccion-detalles">02. Los pequeños detalles</h2>
+
+                    <div class="fila-2 fila-cantidad">
+                        <div>
+                            <label for="num-flores">Número de flores <span aria-hidden="true"></span></label>
+                            <div class="control-cantidad">
+                                <button class="btn-cantidad" id="restar-flor" type="button" aria-label="Restar una flor">−</button>
+                                <input id="num-flores" name="numFlores" type="number" min="3" max="50" step="1" value="18" inputmode="numeric" required aria-describedby="ayuda-cantidad error-num-flores">
+                                <button class="btn-cantidad" id="sumar-flor" type="button" aria-label="Sumar una flor">+</button>
+                            </div>
+                            <p class="ayuda-campo" id="ayuda-cantidad">Entre 3 y 50 flores.</p>
+                            <p class="error" id="error-num-flores"></p>
+                        </div>
+                        <div>
+                            <label for="paleta">Paleta de color <span aria-hidden="true"></span></label>
+                            <select id="paleta" name="paleta" required aria-describedby="ayuda-paleta error-paleta">
+                                <option value="Rosa empolvado y malva">Rosa empolvado y malva</option>
+                                <option value="Rosa empolvado y marfil">Rosa empolvado y marfil</option>
+                                <option value="Blanco y verde">Blanco y verde</option>
+                                <option value="Tonos tierra y melocotón">Tonos tierra y melocotón</option>
+                            </select>
+                            <p class="ayuda-campo" id="ayuda-paleta">Sujeta a disponibilidad.</p>
+                            <p class="error" id="error-paleta"></p>
+                        </div>
+                    </div>
+
+                    <fieldset class="grupo-complementos">
+                        <legend>Añade algo más</legend>
+                        <label class="checkbox-linea complemento-fila" for="extra-bombones">
+                            <input type="checkbox" id="extra-bombones" name="extraBombones" checked>
+                            <span class="complemento-nombre">Bombones artesanos</span>
+                            <span class="complemento-importe">+ S/ 8.00</span>
+                        </label>
+                        <label class="checkbox-linea complemento-fila" for="extra-tarjeta">
+                            <input type="checkbox" id="extra-tarjeta" name="extraTarjeta" checked aria-controls="bloque-dedicatoria">
+                            <span class="complemento-nombre">Tarjeta con dedicatoria</span>
+                            <span class="complemento-importe">Incluida</span>
+                        </label>
+                        <label class="checkbox-linea complemento-fila" for="extra-jarron">
+                            <input type="checkbox" id="extra-jarron" name="extraJarron">
+                            <span class="complemento-nombre">Jarrón de cristal</span>
+                            <span class="complemento-importe">+ S/ 12.00</span>
+                        </label>
+                    </fieldset>
+
+                    <div id="bloque-dedicatoria">
+                    <label for="dedicatoria">Dedicatoria <span class="texto-opcional">(opcional)</span></label>
+                    <textarea id="dedicatoria" name="dedicatoria" maxlength="500" placeholder="Escribe un mensaje breve para la tarjeta."></textarea>
+                    </div>
+
+                    <label for="prioridad">Prioridad de atención</label>
+                    <select id="prioridad" name="prioridad">
+                        <option value="normal">Normal</option>
+                        <option value="urgente">Urgente (requiere justificación)</option>
+                    </select>
+                    <p class="ayuda-campo">La prioridad urgente queda sujeta a revisión del taller.</p>
+
+                    <div id="bloque-justificacion" hidden>
+                        <label for="justificacion">Justificación de urgencia (mínimo 10 caracteres) <span aria-hidden="true">*</span></label>
+                        <textarea id="justificacion" name="justificacion" minlength="10" maxlength="500" placeholder="Cuéntanos por qué necesitas atención prioritaria." aria-describedby="error-justificacion"></textarea>
+                        <p class="error" id="error-justificacion"></p>
+                    </div>
+                </section>
+
+                <section class="bloque-form datos-contacto" aria-labelledby="titulo-seccion-contacto">
+                    <h2 id="titulo-seccion-contacto">03. Para conocernos un poco</h2>
+
+                    <div class="fila-2">
+                        <div>
+                            <label for="nombre">Tu nombre y apellidos <span aria-hidden="true">*</span></label>
+                            <input id="nombre" name="nombre" type="text" maxlength="120" autocomplete="name" required aria-describedby="error-nombre">
+                            <p class="error" id="error-nombre"></p>
+                        </div>
+                        <div>
+                            <label for="correo">Correo electrónico <span aria-hidden="true">*</span></label>
+                            <input id="correo" name="correo" type="email" maxlength="254" autocomplete="email" required aria-describedby="error-correo">
+                            <p class="error" id="error-correo"></p>
+                            <p class="ayuda-campo">Aquí te enviaremos la respuesta y el enlace de seguimiento.</p>
+                        </div>
+                    </div>
+
+                    <div class="fila-2">
+                        <div>
+                            <label for="telefono">Celular <span aria-hidden="true">*</span></label>
+                            <input id="telefono" name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="9" pattern="[0-9]{9}" placeholder="987654321" required aria-describedby="error-telefono">
+                            <p class="ayuda-campo">9 dígitos, sin espacios ni guiones.</p>
+                            <p class="error" id="error-telefono"></p>
+                        </div>
+                        <div>
+                            <label for="fecha-entrega">Fecha deseada de entrega <span aria-hidden="true">*</span></label>
+                            <input id="fecha-entrega" name="fechaEntrega" type="date" required aria-describedby="ayuda-fecha error-fecha-entrega">
+                            <p class="ayuda-campo" id="ayuda-fecha">Elige hoy o una fecha posterior. Confirmaremos si podemos llegar a tiempo antes del pago.</p>
+                            <p class="error" id="error-fecha-entrega"></p>
+                        </div>
+                    </div>
+
+                </section>
+            </form>
+
+            <aside class="tarjeta-resumen resumen-personaliza" aria-label="Resumen de tu solicitud">
+                <span class="etiqueta">UNA PRIMERA IDEA DEL PRECIO</span>
+                <h2>Tu regalo, a medida.</h2>
+                <img class="imagen-resumen" src="../img/ramo_cerdito_rosa.png" alt="Ejemplo de arreglo de flores de limpiapipas; no representa el diseño solicitado">
+                <div class="linea-costo">
+                    <span id="res-flores-txt">18 flores de limpiapipas</span>
+                    <span id="res-flores-precio">S/ 79.00</span>
+                </div>
+                <div class="linea-costo" id="res-bombones-row" hidden>
+                    <span>Bombones artesanos</span>
+                    <span>S/ 8.00</span>
+                </div>
+                <div class="linea-costo" id="res-jarron-row" hidden>
+                    <span>Jarrón</span>
+                    <span>S/ 12.00</span>
+                </div>
+                <div class="linea-costo">
+                    <span>Envoltorio</span>
+                    <span>Incluido</span>
+                </div>
+                <div class="linea-costo" id="res-tarjeta-row">
+                    <span>Tarjeta con dedicatoria</span>
+                    <span>Sin costo</span>
+                </div>
+                <div class="linea-total">
+                    <span>Estimación</span>
+                    <strong id="res-total-estimado">S/ 87.00</strong>
+                </div>
+                <p class="nota-precio">Importes referenciales en soles, sujetos a confirmación durante la revisión de la propuesta. Envío no incluido.</p>
+
+                <div class="caja-nota">
+                    <svg class="icono-nota" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M12 20 4 12C-1 6 7-1 12 5c5-6 13 1 8 7l-2 2M8 13l3-3a2 2 0 0 1 3 0l3 3-3 3-3-3" /></svg>
+                    <strong>Enviar no implica comprar</strong>
+                    <p>La dueña revisará flores, diseño y fecha. Te confirmará el precio final o te propondrá una alternativa. No se realiza ningún cobro.</p>
+                </div>
+                    <label class="checkbox-linea acepta-privacidad" for="acepto-privacidad">
+                        <input type="checkbox" form="form-personaliza" id="acepto-privacidad" name="aceptaPrivacidad" required aria-describedby="error-acepto-privacidad">
+                        <span>Acepto la política de privacidad y que me contacten sobre esta solicitud. <span aria-hidden="true">*</span></span>
+                    </label>
+                    <p class="error" id="error-acepto-privacidad"></p>
+
+                    <button type="submit" form="form-personaliza" class="btn btn-primario btn-full boton-envio" id="btn-enviar-solicitud">
+                        Enviar mi propuesta →
+                    </button>
+                    <p class="estado-msg" id="mensaje" role="status" aria-live="polite"></p>
+                    <p class="info-storage" id="almacenamiento" role="status" aria-live="polite"></p>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>© 2026 A primera vista</span>
+            <span class="texto-ayuda">¿Te ayudamos? · Envíos · Privacidad</span>
+        </div>
+    </footer>
+</body>
+</html>
