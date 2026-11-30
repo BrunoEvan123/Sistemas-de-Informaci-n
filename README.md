@@ -62,7 +62,7 @@ cd Trabajo_grupo
 python3 -m http.server 8000
 ```
 
-Abre [la tienda en tu navegador](http://localhost:8000/index.html). La aplicación utiliza HTML, CSS y JavaScript nativo y se ejecuta sin instalar paquetes. Para recorrer las vistas de cliente y taller con los mismos pedidos, utiliza el mismo perfil de navegador y la misma dirección, incluido el puerto. Usa datos ficticios durante la demostración.
+Abre la tienda en tu navegador. La aplicación utiliza HTML, CSS y JavaScript nativo y se ejecuta sin instalar paquetes. Para recorrer las vistas de cliente y taller con los mismos pedidos, utiliza el mismo perfil de navegador y la misma dirección, incluido el puerto. Usa datos ficticios durante la demostración.
 
 ## ✦ Cómo está organizado el repositorio
 
