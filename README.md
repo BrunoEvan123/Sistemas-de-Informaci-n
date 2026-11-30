@@ -45,14 +45,14 @@ Enviar la solicitud
          ↓
 Revisión y confirmación por Fernanda
          ↓
-Verificación del adelanto acordado
+Verificación del pago
          ↓
 Elaboración o preparación del ramo
          ↓
 Coordinación de la entrega
 ```
 
-Este recorrido describe **la experiencia que buscamos construir**, no una afirmación de que todas sus etapas ya estén disponibles en el sitio. En el proceso comercial informado por Fernanda se contempla un adelanto del **50 %** y el saldo contra entrega.
+Este recorrido describe **la experiencia que buscamos construir**, no una afirmación de que todas sus etapas ya estén disponibles en el sitio. En el proceso comercial informado por Fernanda se contempla el pago total del pedido.
 
 ## ✦ Funcionalidades del producto
 
@@ -103,7 +103,14 @@ Sistemas-de-Informaci-n/
 │   └── pruebas/
 │       └── pruebas-persistencia.js  # Pruebas automáticas (Node.js)
 │
-└── README.md                      # Presentación y documentación ✦
+├── Evidencias_Pruebas/            # Resultados y capturas de la verificación integrada (ver «Pruebas»)
+│   ├── LEEME.md                   # Qué contiene cada archivo y cómo repetir la serie
+│   ├── casos.json, matriz-*.csv   # 65 casos de navegador y matriz de cumplimiento
+│   ├── pruebas-node.txt           # Salida de la suite Node de esa serie
+│   ├── <carpetas por módulo>/     # 10 capturas PNG (tienda, producto, personaliza, taller, pago, persistencia)
+│   └── scripts/                   # Servidor y guion de la verificación en navegador
+│
+└── README.md                      # Presentación y documentación ✦                # Presentación y documentación ✦
 ```
 
 ## ✦ Ejecución local
@@ -141,10 +148,10 @@ No hay variables de entorno, servidor ni cuentas. Los valores de negocio del pro
 ## ✦ Persistencia y calidad de datos
 
 - **Una sola lógica de lectura/escritura:** `app.js` concentra `cargarPedidos()`, `guardarPedidos()` y `modificarPedidos()`; `personaliza.js` y `taller.js` la reutilizan (en esas páginas `app.js` se carga primero).
-- **Validación al leer y escribir:** IDs enteros positivos y sin duplicar, código `APV-<ID>` coherente, campos de identificación, precios finitos no negativos, cantidad de flores y `referenciasVisuales` como arreglo cuando existe.
+- **Validación al leer y escribir:** IDs enteros positivos y sin duplicar, código `APV-<ID>` coherente, campos de identificación, precios finitos no negativos, cantidad de flores entera no negativa y `referenciasVisuales` como arreglo cuando existe.
 - **Identificadores:** `siguienteNumeroId()` usa el mayor ID existente y un consecutivo auxiliar, por lo que no reutiliza códigos tras eliminar pedidos.
 - **Errores de lectura:** si el JSON es inválido o hay registros corruptos, se muestran ejemplos **solo en memoria** y no se sobrescribe el contenido guardado. Hay que respaldar o corregir ese contenido antes de registrar cambios.
-- **Memoria frente a guardado:** `guardarPedidos()` devuelve `true` solo si la escritura se completó. Las acciones de catálogo, pago, eliminación y taller restauran la memoria y avisan al usuario cuando el guardado falla.
+- **Memoria frente a guardado:** `guardarPedidos()` devuelve `true` solo si la escritura se completó. Las acciones de catálogo, pago, eliminación y taller restauran la memoria y avisan al usuario cuando el guardado falla. Como `modificarPedidos()` restaura `pedidos` con una copia, cada operación debe buscar su registro dentro de la función que recibe (el pago lo hace así); de lo contrario, un reintento modificaría un objeto descartado y mostraría un éxito que no se guardó.
 - **Imágenes:** los archivos viven en IndexedDB; en los pedidos solo se guardan metadatos (id, nombre, tipo y tamaño). Si falla el registro de la solicitud, se limpian sus imágenes.
 - **Datos de ejemplo:** aparecen al primer uso; el botón «Restaurar datos de ejemplo» del taller los vuelve a guardar de forma deliberada.
 
@@ -157,7 +164,7 @@ cd Trabajo_grupo
 node pruebas/pruebas-persistencia.js
 ```
 
-Verifican (28 comprobaciones): inicialización, actualización, eliminación y registro tras simular una recarga; IDs sin reutilización; IDs duplicados; JSON roto o registros inválidos sin sobrescritura; fallos de escritura con restauración de memoria; y que cada página HTML enlace solo a archivos existentes. No sustituyen la revisión visual en navegador.
+Verifican (30 comprobaciones): inicialización, actualización, eliminación y registro tras simular una recarga; IDs sin reutilización; IDs duplicados; JSON roto o registros inválidos sin sobrescritura; fallos de escritura con restauración de memoria y reintento posterior; cantidades de flores no enteras; y que cada página HTML enlace solo a archivos existentes. No sustituyen la revisión visual en navegador.
 
 ### Manuales en navegador
 
@@ -170,11 +177,39 @@ Verifican (28 comprobaciones): inicialización, actualización, eliminación y r
 
 > No borrar el almacenamiento del navegador sin una copia de seguridad.
 
+### Verificación integrada en navegador (`Evidencias_Pruebas/`)
+
+Paquete de auditoría de la versión integrada, ejecutado en Chromium el 30/11/2026. Incluye:
+
+- **65 casos de navegador** (`casos.json`, `matriz-pruebas.csv`): entrada, resultado esperado, resultado observado y estado. **61 superados y 4 fallidos**.
+- **28 comprobaciones de Node** de esa serie (`pruebas-node.txt`) y la verificación de sintaxis de los cinco archivos JS (`sintaxis.txt`).
+- **10 capturas** en carpetas por módulo, la matriz de cumplimiento del informe (`matriz-cumplimiento.csv`), inventarios con SHA-256 y las instantáneas de persistencia de un mismo pedido antes y después de recargar.
+- **`scripts/`** con el servidor y el guion para repetir la serie (requiere Linux, Chromium, Python 3 e ImageMagick). Los pasos están en `Evidencias_Pruebas/LEEME.md`. La copia de `pruebas-persistencia.js` de esa carpeta es la de la serie original (28 comprobaciones); la vigente es la de `Trabajo_grupo/pruebas/`.
+
+Estado de los cuatro casos fallidos de esa serie:
+
+| Caso | Descripción | Estado |
+| :-- | :-- | :-- |
+| C05 | Pedir 1.5 unidades registraba el pedido | **Corregido en 1.3** (se rechaza). Verificado a mano en Chromium; las capturas y `casos.json` conservan el resultado original. |
+| W02 | El adjunto de inspiración no tiene acción para abrirlo en Taller | Abierto |
+| W07 | Tras «Pagado» no hay elaboración ni entrega en el prototipo | Abierto (límite del alcance; ver más abajo) |
+| A05 | Se puede volver al checkout de un pedido ya pagado y el botón se habilita | Abierto |
+
+El reintento del pago tras un fallo de guardado, que no figuraba entre esos casos, también se corrigió en 1.3 (ver «Persistencia y calidad de datos»).
+
 ## ✦ Versión final entregada
 
-**Versión 1.2 · 29/11/2026.** Integra en una sola estructura el módulo de persistencia y calidad de datos (punto 5) con el formulario de personalización (punto 2) y el espacio del taller (punto 3). Los importes del prototipo se muestran en soles.
+**Versión 1.3 · 30/11/2026.** Integra en una sola estructura el módulo de persistencia y calidad de datos con el formulario de personalización y el espacio del taller. Los importes del prototipo se muestran en soles.
 
-**Limitaciones conocidas:** no hay servidor, cuentas ni pasarela de pago real (el pago es una simulación); los datos viven únicamente en el navegador y origen usados, sin sincronización entre dispositivos; no se probó concurrencia entre pestañas ni recuperación ante desastres; `localStorage` e IndexedDB no sustituyen una base de datos ni un almacenamiento seguro de datos sensibles.
+Cambios respecto de la 1.2:
+
+- Se añade `Evidencias_Pruebas/` con los resultados y capturas de la verificación integrada.
+- El pago ya no anuncia un éxito si un reintento tras un fallo de guardado no se escribió realmente en `localStorage`.
+- La compra directa rechaza cantidades decimales (por ejemplo, 1.5) en lugar de truncarlas.
+- La validación de registros exige que la cantidad de flores sea un número entero.
+- La suite de Node pasa de 28 a 30 comprobaciones.
+
+**Limitaciones conocidas:** quedan abiertos los casos W02, W07 y A05 de la verificación en navegador (ver «Pruebas»); no hay servidor, cuentas ni pasarela de pago real (el pago es una simulación); los datos viven únicamente en el navegador y origen usados, sin sincronización entre dispositivos; no se probó concurrencia entre pestañas ni recuperación ante desastres; `localStorage` e IndexedDB no sustituyen una base de datos ni un almacenamiento seguro de datos sensibles.
 
 ## ✦ Metodología y trabajo colaborativo
 
