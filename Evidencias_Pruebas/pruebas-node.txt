@@ -1,0 +1,40 @@
+
+1. Lectura y escritura (localStorage + JSON)
+  ✔ Inicialización: carga 3 ejemplos y los guarda
+  ✔ Actualización persiste tras una nueva carga
+  ✔ Eliminación persiste tras una nueva carga
+  ✔ Registro nuevo persiste tras una nueva carga
+
+2. Identificadores
+  ✔ El nuevo ID no se reutiliza tras eliminar el último pedido
+  ✔ IDs duplicados se detectan y no se sobrescriben
+
+3. Calidad de datos (estructura de los registros)
+  ✔ Rechaza precio negativo
+  ✔ Rechaza precio no numérico
+  ✔ Rechaza código distinto del ID
+  ✔ Rechaza ID no entero
+  ✔ Rechaza campo esencial vacío
+  ✔ Rechaza cantidad de flores inválida
+  ✔ Rechaza referenciasVisuales no es arreglo
+  ✔ JSON roto: no se interrumpe la carga ni se sobrescribe
+  ✔ JSON que no es arreglo se rechaza
+  ✔ Con datos inválidos las operaciones de interfaz no guardan ni dicen que guardaron
+  ✔ Registro con referenciasVisuales válido se acepta
+
+4. Errores de almacenamiento (memoria vs. guardado)
+  ✔ Fallo de escritura: devuelve false y restaura la memoria
+  ✔ Fallo de escritura al eliminar: el pedido sigue en memoria
+  ✔ Una excepción dentro de la operación revierte los cambios
+
+5. Integridad de rutas (HTML ↔ archivos)
+  ✔ index.html: todos sus enlaces, scripts, estilos e imágenes existen
+  ✔ indice/checkout.html: todos sus enlaces, scripts, estilos e imágenes existen
+  ✔ indice/pedidos.html: todos sus enlaces, scripts, estilos e imágenes existen
+  ✔ indice/personaliza.html: todos sus enlaces, scripts, estilos e imágenes existen
+  ✔ indice/producto.html: todos sus enlaces, scripts, estilos e imágenes existen
+  ✔ indice/taller.html: todos sus enlaces, scripts, estilos e imágenes existen
+  ✔ Las páginas que usan pedidos cargan app.js antes que sus scripts específicos
+  ✔ Las imágenes del catálogo existen
+
+28 pruebas completadas correctamente.

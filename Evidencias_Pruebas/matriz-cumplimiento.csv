@@ -1,0 +1,86 @@
+﻿Pantalla Figma,Funcionalidad comprometida,Regla o actividad TO-BE,Ubicación en el proyecto,Prueba y evidencia,Estado
+"Inicio · 1, 11",Ver diseños disponibles,Explorar catálogo,index.html / iniciarInicio,T01–T02; captura 01,Completo
+"Inicio · 1, 11",Filtrar el catálogo por categoría,Explorar catálogo,index.html / iniciarInicio,"T03, cuatro filtros",Completo
+"Inicio · 1, 11",Elegir un regalo y consultar su ficha,Explorar catálogo,index.html / iniciarInicio,C01; captura 02,Completo
+"Inicio · 1, 11",Iniciar un diseño personalizado,Explorar catálogo,index.html / iniciarInicio,T05,Completo
+"Inicio · 1, 11",Consultar la historia del taller,Explorar catálogo,index.html / iniciarInicio,I01. Sin enlace a historia,Pendiente
+"Inicio · 1, 11",Consultar información de envíos,Explorar catálogo,index.html / iniciarInicio,I01. Pie sin destino,Pendiente
+"Inicio · 1, 11",Consultar cuidados de las flores,Explorar catálogo,index.html / iniciarInicio,I01. Sin sección de cuidados,Pendiente
+"Inicio · 1, 11",Abrir preguntas frecuentes o ayuda,Explorar catálogo,index.html / iniciarInicio,I01. Sin destino de ayuda,Pendiente
+"Inicio · 1, 11",Consultar privacidad,Explorar catálogo,index.html / iniciarInicio,I01. Política sin publicar,Pendiente
+"Inicio · 1, 11",Contactar al negocio por los canales del pie,Explorar catálogo,index.html / iniciarInicio,I01. Correo como texto,Parcial
+Producto · 2,"Consultar características, foto y precio",Seleccionar un ramo,indice/producto.html / iniciarProducto,C01–C03; captura 02,Completo
+Producto · 2,Elegir cantidad de arreglos,Seleccionar un ramo,indice/producto.html / iniciarProducto,C02 y C05. Acepta 1.5 como 1,Parcial
+Producto · 2,Añadir dedicatoria al producto,Seleccionar un ramo,indice/producto.html / iniciarProducto,C04; se guardó el texto,Completo
+Producto · 2,Consultar el importe de la cantidad elegida,Seleccionar un ramo,indice/producto.html / iniciarProducto,C03; 2 × 59 = 118,Completo
+Producto · 2,Comprar el diseño de catálogo,Seleccionar un ramo,indice/producto.html / iniciarProducto,C04; acceso a checkout,Completo
+Producto · 2,Solicitar un diseño distinto,Seleccionar un ramo,indice/producto.html / iniciarProducto,C06,Completo
+Producto · 2,Elegir color en la ficha,Seleccionar un ramo,indice/producto.html / iniciarProducto,I02. Sin selector de color,Pendiente
+Producto · 2,Consultar qué incluye el diseño,Seleccionar un ramo,indice/producto.html / iniciarProducto,I02. Descripción fija sin desplegable,Parcial
+Producto · 2,Consultar plazo y condiciones de entrega,Seleccionar un ramo,indice/producto.html / iniciarProducto,I02. Solo texto general,Parcial
+Producto · 2,Consultar cuidados en la ficha,Seleccionar un ramo,indice/producto.html / iniciarProducto,I02. Sin panel de cuidados,Pendiente
+"Personaliza · 4, 12",Dar un nombre a la idea,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P01-1 y P12,Completo
+"Personaliza · 4, 12",Describir el arreglo,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P01-2 y P12; fig. 7.3.1,Completo
+"Personaliza · 4, 12",Seleccionar referencias desde el explorador,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P09; fig. 7.3.2¹,Completo
+"Personaliza · 4, 12",Arrastrar imágenes a la zona de carga,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P08 y P10¹,Completo
+"Personaliza · 4, 12",Validar tipo de imagen,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P07 y P09,Completo
+"Personaliza · 4, 12",Aplicar límite de cinco referencias,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P10,Completo
+"Personaliza · 4, 12",Controlar tamaño por archivo,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P08 y P13; 10 MB y un byte más,Completo
+"Personaliza · 4, 12",Previsualizar imágenes y sus datos,Completar cuestionario,indice/personaliza.html / script/personaliza.js,"P09, P11; captura 03",Completo
+"Personaliza · 4, 12",Retirar una referencia,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P11,Completo
+"Personaliza · 4, 12",Ajustar número de flores,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P01-3 a P01-5; P05,Completo
+"Personaliza · 4, 12",Elegir paleta de color,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P12 y W01,Completo
+"Personaliza · 4, 12",Añadir o retirar bombones,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P04-79 y P04-87,Completo
+"Personaliza · 4, 12",Añadir o retirar jarrón,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P04-105 y P04-183,Completo
+"Personaliza · 4, 12",Seleccionar la tarjeta gratuita,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P06; figs. 7.3.3 y 7.3.4,Completo
+"Personaliza · 4, 12",Escribir dedicatoria opcional,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P06 y P12; fig. 7.3.3,Completo
+"Personaliza · 4, 12",Consultar estimación sin envío,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P04; 34 a 183 soles ensayados,Completo
+"Personaliza · 4, 12",Registrar datos de contacto,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P01-6 a P01-8 y P12,Completo
+"Personaliza · 4, 12",Elegir fecha deseada,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P01-9 y P12,Completo
+"Personaliza · 4, 12",Indicar prioridad y justificar urgencia,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P03 y P12,Completo
+"Personaliza · 4, 12",Consentir el contacto y la política,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P02. Falta texto de política,Parcial
+"Personaliza · 4, 12",Enviar propuesta sin cobro,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P12. Alta preliminar; nota 2,Completo
+"Personaliza · 4, 12",Evitar doble envío inmediato,Completar cuestionario,indice/personaliza.html / script/personaliza.js,P12; una alta,Completo
+"Personaliza · 4, 12",Conservar adjuntos y asociarlos al pedido,Registrar solicitud,script/referencias.js / script/personaliza.js,D01; persistencia.json,Completo
+"Personaliza · 4, 12",Resolver un fallo de almacenamiento,Registrar solicitud,script/referencias.js / script/personaliza.js,D02–D04; captura 10,Completo
+Taller · 10,Buscar por nombre o código,Consultar solicitudes,indice/taller.html / script/taller.js,W01; captura 05,Completo
+Taller · 10,Filtrar por estado y tipo,Consultar solicitudes,indice/taller.html / script/taller.js,W09,Completo
+Taller · 10,Ordenar por entrega,Consultar solicitudes,indice/taller.html / script/taller.js,W09. Fechas iguales en la muestra,Parcial
+Taller · 10,Abrir la ficha de una solicitud,Consultar solicitudes,indice/taller.html / script/taller.js,W01,Completo
+Taller · 10,Abrir inspiración adjunta,Consultar solicitudes,indice/taller.html / script/taller.js,W02. Solo fotografía genérica,Pendiente
+Taller · 10,Consultar resumen de Taller,Consultar solicitudes,indice/taller.html / script/taller.js,I03. Sin sección de resumen,Pendiente
+Taller · 10,Administrar productos,Consultar solicitudes,indice/taller.html / script/taller.js,I03. Sin gestión de productos,Pendiente
+Taller · 10,Abrir ajustes,Consultar solicitudes,indice/taller.html / script/taller.js,I03. Sin sección de ajustes,Pendiente
+Taller · 10,Marcar solicitud en revisión,Evaluar viabilidad,script/taller.js,W03,Completo
+Taller · 10,Confirmar la idea original,Evaluar viabilidad,script/taller.js,W08-2,Completo
+Taller · 10,Pedir cambios al cliente,Evaluar viabilidad,script/taller.js,W08-1. Cliente ve el estado,Completo
+Taller · 10,Rechazar una solicitud no viable,Evaluar viabilidad,script/taller.js,W08-3,Completo
+Taller · 10,Proponer paleta alternativa,Evaluar viabilidad,script/taller.js,W04–W05,Completo
+Taller · 10,Modificar precio de diseño y complementos,Evaluar viabilidad,script/taller.js,W05 y A01,Completo
+Taller · 10,Confirmar o ajustar fecha,Evaluar viabilidad,script/taller.js,I03. La ruta válida conserva fecha; cambio no ensayado,Parcial
+Taller · 10,Enviar mensaje de respuesta,Evaluar viabilidad,script/taller.js,W05 y M02; captura 06,Completo
+Taller · 10,Conservar historial de decisiones,Evaluar viabilidad,script/taller.js,W03 y W05; persistencia.json,Completo
+"Mis pedidos · 5–7, 9, 13–14",Consultar el estado de la solicitud,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,M01 y A03; capturas 04 y 08,Completo
+"Mis pedidos · 5–7, 9, 13–14",Leer la respuesta del taller,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,W08 y W05; captura 06,Completo
+"Mis pedidos · 5–7, 9, 13–14",Comparar la propuesta con la idea inicial,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,W05 y M02; captura 06,Completo
+"Mis pedidos · 5–7, 9, 13–14",Aceptar la contrapropuesta,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,M02,Completo
+"Mis pedidos · 5–7, 9, 13–14",Ajustar la idea tras recibir cambios,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,I04. Sin edición del registro,Pendiente
+"Mis pedidos · 5–7, 9, 13–14",Rechazar la contrapropuesta,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,I04. Solo aceptar o eliminar,Pendiente
+"Mis pedidos · 5–7, 9, 13–14",Escribir al taller desde el pedido,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,I04. Sin acción de mensajería,Pendiente
+"Mis pedidos · 5–7, 9, 13–14",Iniciar otra idea tras rechazo,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,M03,Completo
+"Mis pedidos · 5–7, 9, 13–14",Volver al catálogo desde un pedido no viable,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,I04. Acceso global a tienda,Parcial
+"Mis pedidos · 5–7, 9, 13–14",Acceder al pago al confirmar,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,M02 y A01,Completo
+"Mis pedidos · 5–7, 9, 13–14",Mantener el pago bloqueado durante revisión,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,M01 en la lista; I05 en checkout,Parcial
+"Mis pedidos · 5–7, 9, 13–14",Consultar confirmación versionada del acuerdo,Consultar el acuerdo,indice/pedidos.html / iniciarPedidos,I04. Estado sin versión bilateral,Parcial
+"Pago · 3, 8",Completar los datos de entrega,Solicitar pago total,indice/checkout.html / iniciarCheckout,A02–A03,Completo
+"Pago · 3, 8",Seleccionar método de pago,Solicitar pago total,indice/checkout.html / iniciarCheckout,A04; tres métodos de demostración,Completo
+"Pago · 3, 8",Validar los datos del medio de pago,Solicitar pago total,indice/checkout.html / iniciarCheckout,A02 e I05. Validación básica,Parcial
+"Pago · 3, 8",Aceptar condiciones para continuar,Solicitar pago total,indice/checkout.html / iniciarCheckout,A02–A03; texto legal pendiente,Parcial
+"Pago · 3, 8",Consultar desglose y envío,Solicitar pago total,indice/checkout.html / iniciarCheckout,C04 y A01; captura 07,Completo
+"Pago · 3, 8",Simular el pago del importe total,Solicitar pago total,indice/checkout.html / iniciarCheckout,A03. Simulación local,Completo
+"Pago · 3, 8",Impedir un segundo pago,Solicitar pago total,indice/checkout.html / iniciarCheckout,A05. Botón disponible otra vez,Pendiente
+"Pago · 3, 8",Registrar rechazo del medio de pago,Solicitar pago total,indice/checkout.html / iniciarCheckout,I05. Sin resultado de rechazo,Pendiente
+"Pago · 3, 8",Recibir confirmación por correo,Solicitar pago total,indice/checkout.html / iniciarCheckout,I05. Sin servicio de correo,Pendiente
+Seguimiento · TO-BE,Registrar elaboración,Preparar y entregar,script/taller.js,W07. Sin transición posterior,Pendiente
+Seguimiento · TO-BE,Registrar despacho,Preparar y entregar,script/taller.js,W07. Sin acción disponible,Pendiente
+Seguimiento · TO-BE,Registrar entrega al cliente,Preparar y entregar,script/taller.js,W07. Sin confirmación de entrega,Pendiente

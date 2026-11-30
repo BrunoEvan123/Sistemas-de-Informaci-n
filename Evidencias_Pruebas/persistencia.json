@@ -1,0 +1,93 @@
+{
+  "inicial": {
+    "id": 1047,
+    "codigo": "APV-1047",
+    "tipo": "Personalizado",
+    "titulo": "Arreglo de ensayo",
+    "nombre": "Cliente de prueba",
+    "correo": "cliente@example.test",
+    "telefono": "987654321",
+    "descripcion": "Flores de prueba para la entrega académica",
+    "numFlores": 18,
+    "paleta": "Blanco y verde",
+    "paletaPropuesta": "",
+    "extras": "Bombones artesanos",
+    "dedicatoria": "",
+    "fechaEntrega": "2026-12-07",
+    "prioridad": "urgente",
+    "justificacion": "Fecha de prueba reservada",
+    "precioEstimado": 87,
+    "precioFinal": 87,
+    "estado": "Pendiente de revisión",
+    "referenciasVisuales": [
+      {
+        "id": "APV-1047-aa57cf53-b3a6-4e6e-b5a8-d4b835e45587",
+        "nombre": "muestra.jpg",
+        "tipo": "image/jpeg",
+        "tamano": 779
+      }
+    ],
+    "mensajeTaller": "Gracias, Cliente. El taller revisará tu solicitud antes de confirmar el diseño, la fecha y el precio."
+  },
+  "imagen": {
+    "metadatos": {
+      "id": "APV-1047-aa57cf53-b3a6-4e6e-b5a8-d4b835e45587",
+      "nombre": "muestra.jpg",
+      "tipo": "image/jpeg",
+      "tamano": 779
+    },
+    "id": "APV-1047-aa57cf53-b3a6-4e6e-b5a8-d4b835e45587",
+    "pedidoId": 1047,
+    "bytesOriginal": 779,
+    "bytesRecuperados": 779,
+    "sha256Original": "3bee176b5cc01c3b275cc71b0497debde10f920d8f0ed437c2503f20428dd6f3",
+    "sha256Recuperado": "3bee176b5cc01c3b275cc71b0497debde10f920d8f0ed437c2503f20428dd6f3"
+  },
+  "pagada": {
+    "id": 1047,
+    "codigo": "APV-1047",
+    "tipo": "Personalizado",
+    "titulo": "Arreglo de ensayo",
+    "nombre": "Cliente de prueba",
+    "correo": "cliente@example.test",
+    "telefono": "987654321",
+    "descripcion": "Flores de prueba para la entrega académica",
+    "numFlores": 18,
+    "paleta": "Marfil de prueba",
+    "paletaPropuesta": "Marfil de prueba",
+    "extras": "Bombones artesanos",
+    "dedicatoria": "",
+    "fechaEntrega": "2026-12-07",
+    "prioridad": "urgente",
+    "justificacion": "Fecha de prueba reservada",
+    "precioEstimado": 87,
+    "precioFinal": 91,
+    "estado": "Pagado",
+    "referenciasVisuales": [
+      {
+        "id": "APV-1047-aa57cf53-b3a6-4e6e-b5a8-d4b835e45587",
+        "nombre": "muestra.jpg",
+        "tipo": "image/jpeg",
+        "tamano": 779
+      }
+    ],
+    "mensajeTaller": "¡Pago recibido (S/ 95.90 con Tarjeta)! Estamos preparando tu arreglo para enviarlo a Calle de Prueba 123, 15001 Lima.",
+    "historialTaller": [
+      {
+        "fecha": "2026-11-30T18:08:46.296Z",
+        "desde": "Pendiente de revisión",
+        "estado": "En revisión",
+        "mensaje": ""
+      },
+      {
+        "fecha": "2026-11-30T18:08:46.487Z",
+        "desde": "En revisión",
+        "estado": "Contrapropuesta",
+        "mensaje": "Propuesta de color para la demostración"
+      }
+    ],
+    "precioComplementos": 8,
+    "direccionEntrega": "Calle de Prueba 123, 15001 Lima",
+    "metodoPago": "Tarjeta"
+  }
+}

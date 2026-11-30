@@ -1,0 +1,5 @@
+Sintaxis correcta: script/app.js
+Sintaxis correcta: script/personaliza.js
+Sintaxis correcta: script/referencias.js
+Sintaxis correcta: script/taller.js
+Sintaxis correcta: pruebas/pruebas-persistencia.js

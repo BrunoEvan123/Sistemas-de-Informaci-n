@@ -1,0 +1,359 @@
+{
+  "as": {
+    "actividades": [
+      "Consulta recibida por WhatsApp",
+      "¿Cliente confirma compra?",
+      "Consulta sin compra",
+      "Enviar catálogo de diseños y precios",
+      "Atender elección y acordar detalles",
+      "Solicitar adelanto del 50 %",
+      "Recibir confirmación y verificar adelanto",
+      "Elaborar flores y armar ramo",
+      "Preparar envoltorio y presentación",
+      "Preparar pedido para despacho",
+      "Coordinar envío motorizado",
+      "Comprobar confirmación de entrega",
+      "¿Saldo recibido?",
+      "Pedido entregado y pagado",
+      "Pago pendiente de regularización",
+      "¿Requiere elaboración?",
+      "Entregar pedido al motorizado",
+      "Verificar pago del 50 % restante"
+    ],
+    "conexiones": [
+      [
+        "Consulta recibida por WhatsApp",
+        null,
+        "Enviar catálogo de diseños y precios"
+      ],
+      [
+        "Enviar catálogo de diseños y precios",
+        null,
+        "Atender elección y acordar detalles"
+      ],
+      [
+        "Atender elección y acordar detalles",
+        null,
+        "¿Cliente confirma compra?"
+      ],
+      [
+        "¿Cliente confirma compra?",
+        "Sí",
+        "Solicitar adelanto del 50 %"
+      ],
+      [
+        "¿Cliente confirma compra?",
+        "No",
+        "Consulta sin compra"
+      ],
+      [
+        "Solicitar adelanto del 50 %",
+        null,
+        "Recibir confirmación y verificar adelanto"
+      ],
+      [
+        "Recibir confirmación y verificar adelanto",
+        null,
+        "¿Requiere elaboración?"
+      ],
+      [
+        "¿Requiere elaboración?",
+        "Sí",
+        "Elaborar flores y armar ramo"
+      ],
+      [
+        "Elaborar flores y armar ramo",
+        null,
+        "Preparar envoltorio y presentación"
+      ],
+      [
+        "Preparar envoltorio y presentación",
+        null,
+        ""
+      ],
+      [
+        "¿Requiere elaboración?",
+        "No",
+        ""
+      ],
+      [
+        "",
+        null,
+        "Preparar pedido para despacho"
+      ],
+      [
+        "Preparar pedido para despacho",
+        null,
+        "Coordinar envío motorizado"
+      ],
+      [
+        "Coordinar envío motorizado",
+        null,
+        "Entregar pedido al motorizado"
+      ],
+      [
+        "Entregar pedido al motorizado",
+        null,
+        "Comprobar confirmación de entrega"
+      ],
+      [
+        "Comprobar confirmación de entrega",
+        null,
+        "Verificar pago del 50 % restante"
+      ],
+      [
+        "Verificar pago del 50 % restante",
+        null,
+        "¿Saldo recibido?"
+      ],
+      [
+        "¿Saldo recibido?",
+        "Sí",
+        "Pedido entregado y pagado"
+      ],
+      [
+        "¿Saldo recibido?",
+        "No",
+        "Pago pendiente de regularización"
+      ],
+      [
+        "Pedido entregado y pagado",
+        null,
+        ""
+      ]
+    ]
+  },
+  "to": {
+    "actividades": [
+      "Ingresa a la página web",
+      "Selecciona productos ",
+      "Pago total confirmado",
+      "Requiere elaboración?",
+      "Preparar envoltorio y presentación",
+      "Elaborar flores y armar ramo",
+      "Pedido no concretado",
+      "Preparar pedido para despacho",
+      "Recibe pedido",
+      "Recibe pedido y manda confirmación",
+      "Realiza envío",
+      "Coordinar envío motorizado",
+      "Explora el catálogo digital",
+      "¿Desea un pedido personalizado?",
+      "Selecciona un ramo del catálogo.",
+      "Completa el cuestionario de pedido personalizado.",
+      "Enviar solicitud al taller",
+      "Registrar pedido confirmado",
+      "Mostrar pedidos ordenados a Fernanda",
+      "Revisar pedidos y agenda de producción.",
+      "Registrar solicitud",
+      "Esperar pago del 100%",
+      "Consultar solicitudes recibidas",
+      "Evaluar viabilidad",
+      "¿El solicitud es viable?",
+      "Rechazar la solicitud e informar al cliente",
+      "¿Se requieren modificaciones?",
+      "Preparar y enviar contrapropuesta",
+      "Aprobar propuesta y notificar al cliente",
+      "Solicitar pago total",
+      "¿Cliente acepta la contrapropuesta?",
+      "Esperar respuesta del cliente"
+    ],
+    "conexiones": [
+      [
+        "Ingresa a la página web",
+        null,
+        "Explora el catálogo digital"
+      ],
+      [
+        "Explora el catálogo digital",
+        null,
+        "Selecciona productos "
+      ],
+      [
+        "Elaborar flores y armar ramo",
+        null,
+        "Preparar envoltorio y presentación"
+      ],
+      [
+        "Preparar envoltorio y presentación",
+        null,
+        ""
+      ],
+      [
+        "Requiere elaboración?",
+        "Sí",
+        "Elaborar flores y armar ramo"
+      ],
+      [
+        "Requiere elaboración?",
+        "No",
+        ""
+      ],
+      [
+        "Pago total confirmado",
+        "No",
+        "Pedido no concretado"
+      ],
+      [
+        "",
+        null,
+        "Preparar pedido para despacho"
+      ],
+      [
+        "Coordinar envío motorizado",
+        null,
+        "Recibe pedido"
+      ],
+      [
+        "Preparar pedido para despacho",
+        null,
+        "Coordinar envío motorizado"
+      ],
+      [
+        "Recibe pedido",
+        null,
+        "Realiza envío"
+      ],
+      [
+        "Realiza envío",
+        null,
+        "Recibe pedido y manda confirmación"
+      ],
+      [
+        "Selecciona productos ",
+        null,
+        "¿Desea un pedido personalizado?"
+      ],
+      [
+        "¿Desea un pedido personalizado?",
+        "No",
+        "Selecciona un ramo del catálogo."
+      ],
+      [
+        "¿Desea un pedido personalizado?",
+        "Si",
+        "Completa el cuestionario de pedido personalizado."
+      ],
+      [
+        "Selecciona un ramo del catálogo.",
+        null,
+        ""
+      ],
+      [
+        "Completa el cuestionario de pedido personalizado.",
+        null,
+        ""
+      ],
+      [
+        "",
+        null,
+        "Registrar solicitud"
+      ],
+      [
+        "Pago total confirmado",
+        "Sí",
+        "Registrar pedido confirmado"
+      ],
+      [
+        "Registrar pedido confirmado",
+        null,
+        "Mostrar pedidos ordenados a Fernanda"
+      ],
+      [
+        "Mostrar pedidos ordenados a Fernanda",
+        null,
+        "Revisar pedidos y agenda de producción."
+      ],
+      [
+        "Revisar pedidos y agenda de producción.",
+        null,
+        "Requiere elaboración?"
+      ],
+      [
+        "Registrar solicitud",
+        null,
+        "Enviar solicitud al taller"
+      ],
+      [
+        "Esperar pago del 100%",
+        null,
+        "Pago total confirmado"
+      ],
+      [
+        "Recibe pedido y manda confirmación",
+        null,
+        ""
+      ],
+      [
+        "Enviar solicitud al taller",
+        null,
+        "Consultar solicitudes recibidas"
+      ],
+      [
+        "Consultar solicitudes recibidas",
+        null,
+        "Evaluar viabilidad"
+      ],
+      [
+        "Evaluar viabilidad",
+        null,
+        "¿El solicitud es viable?"
+      ],
+      [
+        "¿El solicitud es viable?",
+        "No",
+        "Rechazar la solicitud e informar al cliente"
+      ],
+      [
+        "Rechazar la solicitud e informar al cliente",
+        null,
+        ""
+      ],
+      [
+        "¿El solicitud es viable?",
+        "Si",
+        "¿Se requieren modificaciones?"
+      ],
+      [
+        "¿Se requieren modificaciones?",
+        "Si",
+        "Preparar y enviar contrapropuesta"
+      ],
+      [
+        "¿Se requieren modificaciones?",
+        "No",
+        "Aprobar propuesta y notificar al cliente"
+      ],
+      [
+        "Aprobar propuesta y notificar al cliente",
+        null,
+        "Solicitar pago total"
+      ],
+      [
+        "Solicitar pago total",
+        null,
+        "Esperar pago del 100%"
+      ],
+      [
+        "Preparar y enviar contrapropuesta",
+        null,
+        "Esperar respuesta del cliente"
+      ],
+      [
+        "¿Cliente acepta la contrapropuesta?",
+        "No",
+        ""
+      ],
+      [
+        "¿Cliente acepta la contrapropuesta?",
+        "Si",
+        "Solicitar pago total"
+      ],
+      [
+        "Esperar respuesta del cliente",
+        null,
+        "¿Cliente acepta la contrapropuesta?"
+      ]
+    ]
+  }
+}
