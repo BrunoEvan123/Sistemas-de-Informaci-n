@@ -20,9 +20,10 @@ function prueba(nombre, fn) {
 // Simula una carga de página: nuevo contexto de app.js sobre el mismo "navegador" (Map).
 function entorno(datos, fallaEscritura = false) {
   const almacen = new Map(datos || []);
+  let falla = fallaEscritura;
   const almacenamiento = {
     getItem: k => (almacen.has(k) ? almacen.get(k) : null),
-    setItem(k, v) { if (fallaEscritura) throw Error('Cuota de almacenamiento'); almacen.set(k, String(v)); },
+    setItem(k, v) { if (falla) throw Error('Cuota de almacenamiento'); almacen.set(k, String(v)); },
     removeItem: k => almacen.delete(k)
   };
   const contexto = vm.createContext({
@@ -31,7 +32,7 @@ function entorno(datos, fallaEscritura = false) {
     document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} }
   });
   vm.runInContext(codigoApp, contexto);
-  return { almacen, ejecutar: expr => vm.runInContext(expr, contexto) };
+  return { almacen, ejecutar: expr => vm.runInContext(expr, contexto), fallar: valor => { falla = valor; } };
 }
 const silencio = fn => { const e = console.error; console.error = () => {}; try { return fn(); } finally { console.error = e; } };
 
@@ -84,6 +85,7 @@ const invalidos = {
   'ID no entero': p => { p.id = 1.5; },
   'campo esencial vacío': p => { p.nombre = '  '; },
   'cantidad de flores inválida': p => { p.numFlores = 'muchas'; },
+  'cantidad de flores decimal': p => { p.numFlores = 2.5; },
   'referenciasVisuales no es arreglo': p => { p.referenciasVisuales = 'x'; }
 };
 for (const [nombre, mutar] of Object.entries(invalidos)) {
@@ -134,6 +136,19 @@ prueba('Una excepción dentro de la operación revierte los cambios', () => {
   const n = b.ejecutar('pedidos.length');
   assert.equal(silencio(() => b.ejecutar("modificarPedidos(() => { pedidos.pop(); throw new Error('x'); })")), false);
   assert.equal(b.ejecutar('pedidos.length'), n);
+});
+
+prueba('Tras un fallo de escritura, el reintento sobre el registro vigente sí se guarda', () => {
+  // Flujo del pago: el fallo restaura `pedidos` con una copia, así que el reintento debe buscar el registro de nuevo.
+  const b = entorno();
+  const id = b.ejecutar('pedidos[0].id');
+  const op = `modificarPedidos(() => { pedidos.find(p => p.id === ${id}).estado = 'Pagado'; })`;
+  b.fallar(true);
+  assert.equal(silencio(() => b.ejecutar(op)), false);            // 1.er intento: no se guarda
+  assert.notEqual(b.ejecutar(`pedidos.find(p => p.id === ${id}).estado`), 'Pagado');
+  b.fallar(false);
+  assert.equal(b.ejecutar(op), true);                              // reintento: se guarda
+  assert.equal(entorno(b.almacen).ejecutar(`pedidos.find(p => p.id === ${id}).estado`), 'Pagado');
 });
 
 console.log('\n5. Integridad de rutas (HTML ↔ archivos)');
