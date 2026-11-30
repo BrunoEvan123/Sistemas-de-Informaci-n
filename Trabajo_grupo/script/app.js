@@ -138,7 +138,7 @@ function validarColeccionPedidos(datos) {
     codigos.add(p.codigo);
     if (!Number.isFinite(p.precioEstimado) || p.precioEstimado < 0 ||
         !Number.isFinite(p.precioFinal) || p.precioFinal < 0) throw new Error('Precio inválido.');
-    if (typeof p.numFlores !== 'number' || !Number.isFinite(p.numFlores) || p.numFlores < 0) {
+    if (!Number.isInteger(p.numFlores) || p.numFlores < 0) {
       throw new Error('Cantidad de flores inválida.');
     }
     if (p.referenciasVisuales !== undefined && !Array.isArray(p.referenciasVisuales)) {
@@ -328,7 +328,8 @@ function iniciarProducto() {
 
   formDirecto.addEventListener('submit', (e) => {
     e.preventDefault();
-    const cant = parseInt(inputCant.value, 10);
+    // Number() conserva los decimales (parseInt('1.5') daba 1 y registraba el pedido); la cadena vacía da 0 y se rechaza.
+    const cant = Number(inputCant.value);
     const dedicatoria = document.querySelector('#dir-dedicatoria').value.trim();
     const errCant = document.querySelector('#error-dir-cantidad');
     errCant.textContent = '';
@@ -593,15 +594,20 @@ function iniciarCheckout() {
       return;
     }
 
+    // modificarPedidos() restaura `pedidos` con una copia si la escritura falla; por eso el pedido
+    // se vuelve a buscar dentro de la operación. Con la referencia obtenida al cargar la página,
+    // un reintento modificaría un objeto ya descartado y se anunciaría un pago que no se guardó.
+    const direccionEntrega = `${direccion.value.trim()}, ${cp.value.trim()} ${ciudad.value.trim()}`;
     if (!modificarPedidos(() => {
-    pedido.nombre = nombre.value.trim();
-    pedido.correo = correo.value.trim();
-    pedido.telefono = telefono.value.trim();
-    pedido.direccionEntrega = `${direccion.value.trim()}, ${cp.value.trim()} ${ciudad.value.trim()}`;
-    pedido.metodoPago = metodo;
-    pedido.estado = 'Pagado';
-    pedido.mensajeTaller = `¡Pago recibido (${formatoMoneda(totalPagar)} con ${metodo})! Estamos preparando tu arreglo para enviarlo a ${pedido.direccionEntrega}.`;
-
+    const vigente = pedidos.find(p => p.id === pedido.id);
+    if (!vigente) throw new Error('El pedido ya no existe.');
+    vigente.nombre = nombre.value.trim();
+    vigente.correo = correo.value.trim();
+    vigente.telefono = telefono.value.trim();
+    vigente.direccionEntrega = direccionEntrega;
+    vigente.metodoPago = metodo;
+    vigente.estado = 'Pagado';
+    vigente.mensajeTaller = `¡Pago recibido (${formatoMoneda(totalPagar)} con ${metodo})! Estamos preparando tu arreglo para enviarlo a ${direccionEntrega}.`;
     })) {
       msgEl.textContent = 'El pago simulado no se guardó. Puedes reintentarlo.';
       return;
