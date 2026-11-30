@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espacio del taller — A primera vista</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../estilos/estilos.css">
+  <link rel="stylesheet" href="../estilos/taller.css">
+  <script src="../script/taller.js" defer></script>
+</head>
+<body data-pagina="taller" class="pagina-taller">
+  <header class="topbar">
+    <div class="topbar-inner tl-topbar">
+      <a href="../index.html" class="brand">
+        <span class="brand-title">A primera vista</span>
+        <span class="brand-sub">FLORES QUE SE QUEDAN</span>
+      </a>
+      <span class="tl-pill-espacio">ESPACIO DEL TALLER</span>
+      <span class="tl-usuario">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        Hola, Fernanda
+      </span>
+    </div>
+  </header>
+
+  <div class="tl-layout">
+    <aside class="tl-sidebar" aria-label="Secciones del taller">
+      <nav class="tl-nav" aria-label="Navegación principal">
+        <a class="tl-nav-item" href="../index.html">Tienda</a>
+        <a class="tl-nav-item" href="personaliza.html">Personaliza tu regalo</a>
+        <a class="tl-nav-item" href="pedidos.html">
+          <span>Mis pedidos</span>
+          <span class="nav-badge" id="badge-pedidos">0</span>
+        </a>
+        <a class="tl-nav-item activo" href="taller.html" aria-current="page">Espacio del taller</a>
+      </nav>
+      <div class="tl-sidebar-pie">
+        <a href="../index.html" class="tl-enlace">Ver mi tienda ↗</a>
+        <a href="pedidos.html" class="tl-enlace">Vista del cliente ↗</a>
+        <button type="button" id="btn-restaurar-demo" class="tl-enlace tl-enlace-boton">Restaurar datos de ejemplo</button>
+      </div>
+    </aside>
+
+    <main class="tl-main">
+      <div class="tl-encabezado">
+        <div>
+          <span class="etiqueta">CADA IDEA MERECE UNA RESPUESTA</span>
+          <h1>Solicitudes personalizadas</h1>
+        </div>
+        <span class="tl-por-revisar" id="por-revisar" role="status"></span>
+      </div>
+
+      <div class="tl-columnas">
+        <section class="tl-lista" aria-label="Bandeja de solicitudes">
+          <label for="buscar-taller" class="visualmente-oculto">Buscar nombre, código o solicitud</label>
+          <div class="tl-buscador">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="buscar-taller" type="search" placeholder="Buscar nombre o solicitud" autocomplete="off">
+          </div>
+
+          <div class="tl-filtros">
+            <label for="filtro-taller">Estado</label>
+            <select id="filtro-taller">
+              <option value="todos">Todas</option>
+              <option value="activas">Activas (sin cerrar)</option>
+              <option value="Pendiente de revisión" data-estado="Pendiente de revisión">Pendiente de revisión</option>
+              <option value="En revisión" data-estado="En revisión">En revisión</option>
+              <option value="Cambios solicitados" data-estado="Cambios solicitados">Cambios solicitados</option>
+              <option value="Contrapropuesta" data-estado="Contrapropuesta">Contrapropuesta</option>
+              <option value="Confirmado" data-estado="Confirmado">Confirmado</option>
+              <option value="Pagado" data-estado="Pagado">Pagado</option>
+              <option value="No viable" data-estado="No viable">No viable</option>
+            </select>
+
+            <label for="filtro-tipo-taller">Tipo</label>
+            <select id="filtro-tipo-taller">
+              <option value="todos">Todos</option>
+              <option value="Personalizado">Personalizado</option>
+              <option value="Catálogo">Catálogo</option>
+            </select>
+
+            <label for="orden-taller">Ordenar</label>
+            <select id="orden-taller">
+              <option value="atencion">Requieren atención</option>
+              <option value="entrega">Entrega más próxima</option>
+              <option value="recientes">Más recientes</option>
+              <option value="urgentes">Urgentes primero</option>
+            </select>
+          </div>
+          <p class="tl-contador" id="contador-taller" role="status"></p>
+
+          <ul class="tl-items" id="bandeja-taller"></ul>
+          <p class="info-storage" id="almacenamiento" role="status"></p>
+        </section>
+
+        <section class="tl-detalle" id="detalle-taller" aria-label="Gestión de la solicitud seleccionada" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
