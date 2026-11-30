@@ -9,40 +9,40 @@ const CATALOGO = [
     nombre: 'Siempre tú',
     categoria: 'ramos',
     etiqueta: 'El más querido',
-    subtitulo: '12 rosas preservadas · Rosa empolvado',
+    subtitulo: '12 flores de pipas · Rosa empolvado',
     precio: 59.00,
     imagen: 'img/ramo_cerdito_rosa.png',
-    descripcion: 'Doce rosas naturales preservadas en rosa empolvado, abrazadas por un envoltorio marfil y un lazo de satén. Para decir «te elegiría otra vez».'
+    descripcion: 'Flores rosa pálido con un peluche de cerdito.'
   },
   {
     id: 'un-abrazo',
     nombre: 'Un abrazo',
     categoria: 'cajas',
     etiqueta: 'Listo para regalar',
-    subtitulo: 'Caja sombrerera de 6 rosas blancas',
+    subtitulo: 'Caja negra con 6 flores fucsias + peluchito cordero',
     precio: 39.00,
-    imagen: 'img/un-abrazo.jpg',
-    descripcion: 'Seis rosas preservadas en blanco marfil presentadas en caja cilíndrica artesanal con lazo de satén.'
+    imagen: 'ramo_corderito_fucsia.png',
+    descripcion: 'Flores de pipas fucsias presentadas en caja artesanal con un peluche de cordero.'
   },
   {
     id: 'jardin-nosotros',
     nombre: 'Jardín de nosotros',
     categoria: 'ramos',
     etiqueta: 'Edición especial',
-    subtitulo: 'Rosas e hortensias preservadas',
+    subtitulo: 'Rosas e hortensias de pipas',
     precio: 69.00,
     imagen: 'img/ramo_osito_fresas.png',
-    descripcion: 'Composición romántica de rosas pastel, hortensias preservadas y eucalipto natural.'
+    descripcion: 'Osito gominola, osito gominola, osito gomi gomi gomi gomi gominola, oeo'
   },
   {
     id: 'pequeno-amor',
     nombre: 'Pequeño amor',
     categoria: 'detalles',
     etiqueta: 'Un bonito comienzo',
-    subtitulo: '3 rosas preservadas · Rosa antiguo',
+    subtitulo: '4 flores en forma de corazón · Rosa suave',
     precio: 29.00,
     imagen: 'img/maceta_flores_corazones.png',
-    descripcion: 'Un detalle delicado de tres rosas preservadas en tono rosa antiguo con envoltorio de lino.'
+    descripcion: 'Un pequeño detalle para regalar a tu ser querido'
   }
 ];
 
