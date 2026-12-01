@@ -21,7 +21,7 @@ const CATALOGO = [
     etiqueta: 'Listo para regalar',
     subtitulo: 'Caja negra con 6 flores fucsias + peluchito cordero',
     precio: 39.00,
-    imagen: 'ramo_corderito_fucsia.png',
+    imagen: 'img/ramo_corderito_fucsia.png',
     descripcion: 'Flores de pipas fucsias presentadas en caja artesanal con un peluche de cordero.'
   },
   {
